@@ -1,0 +1,18 @@
+# PostgreSQL for the lab14 mirror service.
+# Start: docker compose up -d    Stop: docker compose down    Stop and delete data: docker compose down -v
+# On first start (empty volume) init-postgresql.sql creates the jbillbuddy user with privileges on the jbillbuddy database.
+services:
+  db:
+    image: postgres:16
+    container_name: billbuddy-postgres
+    environment:
+      POSTGRES_PASSWORD: Giga1234$$
+      POSTGRES_DB: jbillbuddy
+    ports:
+      - "5432:5432"
+    volumes:
+      - billbuddy_pgdata:/var/lib/postgresql/data
+      - ./init-postgresql.sql:/docker-entrypoint-initdb.d/init.sql
+
+volumes:
+  billbuddy_pgdata:
