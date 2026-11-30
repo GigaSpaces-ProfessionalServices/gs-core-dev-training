@@ -11,16 +11,17 @@ This lab includes 3 solutions:
 2.	Develop a distributed executor based remoting service.
 3.	Develop an executor based remoting with @routing.
 ## 1 Lab setup
-Make sure you restart the service grid and gs-ui (or at least undeploy all Processing Units using gs-ui)
+Make sure you restart the service grid (or at least undeploy all Processing Units)
 
 ```
 $GS_HOME/bin/gs.sh host run-agent --auto --gsc=6
 ```
-In another console window,
+In another console window, check what's deployed and undeploy anything left over from a previous lab:
 ```
-$GS_HOME/bin/gs-ui.sh
+$GS_HOME/bin/gs.sh service list
+$GS_HOME/bin/gs.sh service undeploy <name>
 ```
-(Use the CLI equivalents, e.g. `gs.sh space info --type-stats <space-name>` to check what's deployed and `gs.sh service undeploy <name>` to undeploy.)
+Use `gs.sh space info --type-stats <space-name>` to see the objects in a space.
 
 **1.1** Open gs-core-dev-training/lab11-space_based_remoting-solution project with Intellij (open pom.xml)<br>
 **1.2** Run mvn package

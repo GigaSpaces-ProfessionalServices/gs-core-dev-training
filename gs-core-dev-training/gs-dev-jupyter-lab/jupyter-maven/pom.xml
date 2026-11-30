@@ -19,10 +19,10 @@
     </modules>
 
     <properties>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
+        <maven.compiler.source>25</maven.compiler.source>
+        <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <gigaspaces.version>17.3.0</gigaspaces.version>
+        <gigaspaces.version>18.0.1</gigaspaces.version>
         <maven.test.skip>true</maven.test.skip>
     </properties>
 

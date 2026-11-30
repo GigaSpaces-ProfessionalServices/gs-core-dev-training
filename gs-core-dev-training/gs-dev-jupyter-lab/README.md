@@ -4,7 +4,7 @@
 
 | Component | Comment |
 | --- | --- |
-| Java | Java 17 is needed to try the code examples |
+| Java | Java 25 |
 | python3 | v 3.8.10 or higher |
 | pip | Python package manager |
 | jupyter | pip3 install jupyter |
@@ -28,7 +28,7 @@ export PATH=$PATH:/home/dixson/.local/bin
 # start ganymedeinstall.sh script
 # install the kernel
 
-JAVA_HOME="/usr/lib/jvm/java-17-openjdk-amd64"
+JAVA_HOME="/usr/lib/jvm/java-25-openjdk-amd64"
 
 GANYMEDE_JAR="ganymede-2.1.2.20230910.jar"
 
@@ -45,21 +45,28 @@ $JAVA_HOME/bin/java \
 ```
 jupyter kernelspec list
 Available kernels:
-  ganymede-2.1.2-java-17-gs-dev-lab-1.0    /home/dixson/.local/share/jupyter/kernels/ganymede-2.1.2-java-17-gs-dev-lab-1.0
+  ganymede-2.1.2-java-25-gs-dev-lab-1.0    /home/dixson/.local/share/jupyter/kernels/ganymede-2.1.2-java-25-gs-dev-lab-1.0
   python3                                  /home/dixson/.local/share/jupyter/kernels/python3
 ```
 
-## Update the kernel.json to include GigaSpace lookup locators
+## Update the kernel.json to include GigaSpace lookup locators and JVM options
 
-Update the kernel.json to include the System Property `-Dcom.gs.jini_lus.locators="localhost"`. This will be needed to remote connect to your GigaSpaces installation.
+Make two changes to kernel.json:
 
-See example file `/home/dixson/.local/share/jupyter/kernels/ganymede-2.1.2-java-17-gs-dev-lab-1.0/kernel.json` below:
+1. Add the System Property `-Dcom.gs.jini_lus.locators="localhost"` to `argv`. This will be needed to remote connect to your GigaSpaces installation.
+
+2. Add `"JDK_JAVA_OPTIONS" : "--add-opens=java.base/java.lang=ALL-UNNAMED"` to `env`. Without it, any notebook that connects to a remote space (for example lab07) fails on Java 25 with `ExceptionInInitializerError` and `Failed to find space demo`.
+
+   Why `env` and not `argv`: Ganymede runs notebook code in a separate JShell JVM. It passes only the `-D` options from `argv` to that JVM, and always adds `--add-opens java.base/jdk.internal.misc=ALL-UNNAMED` itself. On Java 25, that one `java.base` opening on its own stops the GigaSpaces client from loading the lookup service proxy. Opening one more `java.base` package fixes it, and `JDK_JAVA_OPTIONS` is the only way to get an option into the JShell JVM.
+
+See example file `/home/dixson/.local/share/jupyter/kernels/ganymede-2.1.2-java-25-gs-dev-lab-1.0/kernel.json` below:
 
 ```
 {
-  "argv" : [ "/usr/lib/jvm/java-17-openjdk-amd64/bin/java", "--add-opens", "java.base/jdk.internal.misc=ALL-UNNAMED", "--illegal-access=permit", "-Djava.awt.headless=true", "-Djdk.disableLastUsageTracking=true", "-Dcom.gs.jini_lus.locators=localhost", "-jar", "/home/dixson/.local/share/jupyter/kernels/ganymede-2.1.2-java-17-gs-dev-lab-1.0/kernel.jar", "-f", "{connection_file}" ],
-  "display_name" : "Ganymede 2.1.2 (Java 17) with gs-dev-lab 1.0",
+  "argv" : [ "/usr/lib/jvm/java-25-openjdk-amd64/bin/java", "--add-opens", "java.base/jdk.internal.misc=ALL-UNNAMED", "--illegal-access=permit", "-Djava.awt.headless=true", "-Djdk.disableLastUsageTracking=true", "-Dcom.gs.jini_lus.locators=localhost", "-jar", "/home/dixson/.local/share/jupyter/kernels/ganymede-2.1.2-java-25-gs-dev-lab-1.0/kernel.jar", "-f", "{connection_file}" ],
+  "display_name" : "Ganymede 2.1.2 (Java 25) with gs-dev-lab 1.0",
   "env" : {
+    "JDK_JAVA_OPTIONS" : "--add-opens=java.base/java.lang=ALL-UNNAMED",
     "JUPYTER_CONFIG_DIR" : "/home/dixson/.jupyter",
     "JUPYTER_CONFIG_PATH" : "/home/dixson/.jupyter:/home/dixson/.local/etc/jupyter:/usr/etc/jupyter:/usr/local/etc/jupyter:/etc/jupyter",
     "JUPYTER_DATA_DIR" : "/home/dixson/.local/share/jupyter",

@@ -20,7 +20,7 @@
         </dependency>
     </dependencies>
     <build>
-        <finalName>BillBuddyAccountFeeder</finalName>
+        <finalName>BillBuddyCategoryTop5PaymentRemoteService</finalName>
         <plugins>
             <plugin>
                 <artifactId>maven-assembly-plugin</artifactId>
