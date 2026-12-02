@@ -26,7 +26,6 @@ import org.springframework.context.annotation.*;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.ImportResource;
 import org.springframework.context.annotation.PropertySource;
@@ -37,8 +36,9 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @Configuration
 @EnableTransactionManagement
 @PropertySource("classpath:application.properties")
+// Spring Boot 4 class name. excludeName is used because spring-boot-security is not a dependency of this project.
 @SpringBootApplication(
-        exclude = {SecurityAutoConfiguration.class}
+        excludeName = {"org.springframework.boot.security.autoconfigure.SecurityAutoConfiguration"}
 )
 public class Main {
 

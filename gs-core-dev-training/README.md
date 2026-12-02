@@ -6,7 +6,7 @@ For the list of labs see the [main README](../README.md).
 
 Before you start please verify that you have on your machine the following:
 
-1. `JDK` - Oracle JDK or OpenJDK, preferably version 17.
+1. `JDK` - Oracle JDK or OpenJDK, preferably version 25. GigaSpaces 18.0.1 requires Java 25.
 1. `Maven`
 1. `Intellij` - this is the preferred Java IDE, although other IDEs will work.
 

@@ -28,7 +28,7 @@ Reminder: replace `localhost:8080` with the host and port numbers to match your 
 |contract info | merchant id | `curl -X POST localhost:8080/contract?id=1`|
 
 6. Update the transaction percent fee of a merchant.
-`curl -X POST -H 'Content-type:application/json' -d '{"id": 1, "transactionPercentFee": 0.25 }' localhost:8085/settransactionpercentfee`
+`curl -X POST -H 'Content-type:application/json' -d '{"id": 1, "transactionPercentFee": 0.25 }' localhost:8080/settransactionpercentfee`
 
 
 

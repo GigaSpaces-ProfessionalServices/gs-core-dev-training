@@ -18,7 +18,7 @@
 2. Change the gigaspaces.version in the `pom.xml` and correct the space name in all main() programs, if needed.
 3. Copy the entire `runConfigurations` folder and its contents from this project, into the `.idea` directory. You may need to restart Intellij.
 4. Make sure the `GS_LOOKUP_LOCATORS` and `GS_LOOKUP_GROUPS` environment variables are set correctly.  
-   For example, the `GS_LOOKUP_LOCATORS=localhost` and `GS_LOOKUP_GROUPS=xap-17.1.0`.
+   For example, the `GS_LOOKUP_LOCATORS=localhost` and `GS_LOOKUP_GROUPS=xap-18.0.1`.
    
    In each of the Intellij run configurations, there will VM options that will reference these environment variables.     
 
@@ -28,8 +28,11 @@
    Please see the [gs-core-dev-training README.md](https://github.com/GigaSpaces-ProfessionalServices/gs-core-dev-training/blob/main/gs-core-dev-training/README.md) for setting path values (environment variables in File | Settings | Appearance & Behavior | Path Values) used when running within Intellij.  
 5. Build the project: `mvn package`
 6. Run DataGen to write data to the space.
-7. Go to the Ops-Ui at `http://localhost:8090`.
-8. Run queries using the Ops-Ui. 
+7. Open the GigaSpaces web UI (SpaceDeck) at `http://localhost:9090` and go to **Data → Data Query**.
+8. Select the `demo` space and run SQL queries, for example the queries in `JdbcV3Client.java`:
+
+   ![Screenshot](./Pictures/Picture1.png)
+
 9. Run JdbcV3Client see queries, explain plan and results.
 10. Run MetaDataExplorer (introduced in GigaSpaces v. 16.2).
 11. Follow the instructions in the presentation to connect to **Dbeaver** or **Power BI**.

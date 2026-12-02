@@ -60,7 +60,7 @@ For a long-running task, this should be false and `execute()` should be called e
 1. Change the `gigaspaces.version` in the `pom.xml`. Correct the Space name in all `main()` programs, if needed.
 2. Copy the entire `runConfigurations` folder and its contents from this project, into the `.idea` directory. You will need to restart Intellij.
 3. Make sure the `GS_LOOKUP_LOCATORS` and `GS_LOOKUP_GROUPS` environment variables are set correctly.  
-   For example, the `GS_LOOKUP_LOCATORS=localhost` and `GS_LOOKUP_GROUPS=xap-17.3.0`.
+   For example, the `GS_LOOKUP_LOCATORS=localhost` and `GS_LOOKUP_GROUPS=xap-18.0.1`.
 
    In each of the Intellij run configurations, there will be VM options that will reference these environment variables.
 
@@ -74,7 +74,7 @@ For a long-running task, this should be false and `execute()` should be called e
 
 1. Start the Service Grid:  
    Go to `$GS_HOME/bin`  
-   Run `./gs.sh host run-agent --manager --gsc-4 --restv3 --webui`
+   Run `./gs.sh host run-agent --manager --gsc=4 --restv3 --webui`
 
    *This starts an agent, manager, 4 gscs, restv3, and the webui.*
 2. Deploy the Space. For example:
@@ -88,3 +88,23 @@ For a long-running task, this should be false and `execute()` should be called e
 9. Run CancelDurableTask - This registers and executes `CancelableCountTask`, waits `WAIT_TIME` (default 3 seconds), then unregisters it.
 10. Change `WAIT_TIME` to a longer period in `CancelDurableTask.java` and observe the REST API while the task is running and after it ends.  
     Note: You can also use the REST API to unregister a Durable Task: http://localhost:9090/api/v3/swagger-ui/index.html#/Spaces/unregisterDurableTask
+
+## Cleaning Up / Re-running the Lab
+
+Durable Tasks are stored in ZooKeeper, not in the Space. Undeploying the Space, or even restarting the whole grid, does **not** remove a registered task. An `isAutoStart=true` task such as `"Business Logic Task"` starts again in every new deployment of a Space with the same name, and keeps processing `Purchase` entries.
+
+Before you undeploy the Space or run the lab again, unregister `"Business Logic Task"`:
+
+1. List the registered tasks and copy the `uuid` of `"Business Logic Task"`:  
+   `curl http://localhost:9090/api/v3/spaces/demo/listDurableTask`
+2. Unregister it (the response is `{"success":true}`):  
+   `curl http://localhost:9090/api/v3/spaces/demo/unregisterDurableTask/<uuid>`
+3. Run the list command again and check that it returns `[]`.
+
+Now you can undeploy the Space: `./gs.sh service undeploy demo`
+
+If you have already undeployed and redeployed the Space without unregistering the task, the list can come back empty (`[]`) while the old task is still processing new `Purchase` entries. To recover, reset the grid's ZooKeeper data. **This deletes the state of every deployment on this grid:**
+
+1. `./gs.sh host kill-agent --all`
+2. Delete the `$GS_HOME/work` directory.
+3. Start the grid and deploy the Space again (steps 1 and 2 above).
