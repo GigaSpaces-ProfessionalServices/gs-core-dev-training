@@ -1,4 +1,4 @@
-# gs-dev-training - lab19-distributed_tracing-example
+# gs-core-dev-training - lab19-distributed_tracing-example
 
 ## Distributed Tracing (OpenTelemetry + Zipkin)
 
@@ -17,14 +17,14 @@ Because GigaSpaces uses the vendor-agnostic OpenTelemetry API, it's possible to 
 
 
 ## Lab setup
-Make sure you restart the service grid and gs-ui (or at least undeploy all Processing Units using gs-ui).
+Make sure you restart the service grid (or at least undeploy all Processing Units: list them with `./gs.sh service list` and remove each one with `./gs.sh service undeploy <name>`).
 
 1. Start the demo:  
    Go to `$GS_HOME/bin`  
    Run `./gs.sh demo` or `gs.bat demo`
 
    *This starts an agent, manager, 4 gscs, restv3 and the webui. It also deploys a space named 'demo' with 2 partitions and 1 backup apiece.*
-2. Open gs-dev-training/lab19-distributed_tracing-example project with IntelliJ (open pom.xml)
+2. Open the gs-core-dev-training/lab19-distributed_tracing-example project with IntelliJ (open pom.xml)
 3. Run `mvn compile`
 
 ## Install and Set Up Zipkin
@@ -47,13 +47,15 @@ Perform GigaSpace operations when Zipkin is enabled.
 
 `cd ~/gs-core-dev-training/lab19-distributed_tracing-example`
 
-`mvn exec:java  -D"exec.mainClass"="com.gs.TraceHelper" -Dexec.classpathScope=compile -Dcom.gs.jini_lus.locators=localhost`
+`mvn exec:java -D"exec.mainClass"="com.gs.TraceHelper" -Dexec.classpathScope=runtime -Dcom.gs.jini_lus.locators=localhost`
+
+Use `runtime` scope: the Zipkin sender is a runtime dependency, so `compile` scope fails with `NoClassDefFoundError: zipkin2/reporter/okhttp3/OkHttpSender`. After `BUILD SUCCESS`, Maven may print a `NoClassDefFoundError` for an `org.burningwave` class. It comes from a shutdown thread and can be ignored. See [build-notes.md](build-notes.md) for running the class with plain `java` instead.
 
 ###### Option 2 - Using IntelliJ:
 
 1. Copy the entire `runConfigurations` folder and its contents from this project, into the `.idea` directory. You will need to restart IntelliJ.
 2. Make sure the `GS_LOOKUP_LOCATORS` and `GS_LOOKUP_GROUPS` environment variables are set correctly.  
-   For example, the `GS_LOOKUP_LOCATORS=localhost` and `GS_LOOKUP_GROUPS=xap-17.2.1`.
+   For example, the `GS_LOOKUP_LOCATORS=localhost` and `GS_LOOKUP_GROUPS=xap-18.0.1`.
 
    In each of the IntelliJ run configurations, there will be VM options that will reference these environment variables.
 
@@ -66,9 +68,13 @@ Perform GigaSpace operations when Zipkin is enabled.
 ## Login to Zipkin console and verify the results
 1. Open http://localhost:9411 in a browser.
 
-2. Explore recent Trace IDs:
+2. Click **RUN QUERY** (service name `test`) to list the recent traces:
 
 ![snapshot](Pictures/Picture2.png)
+
+3. Click **SHOW** on a trace to see its spans. The `write` and `read` spans created by `TraceHelper` contain the spans GigaSpaces creates automatically (`gigaspaces:write`, `gigaspaces:read` and one `gigaspaces:partition_execute` per partition):
+
+![snapshot](Pictures/Picture3.png)
 
 ## Online documentation
 See: https://docs.gigaspaces.com/latest/admin/admin-distributed-tracing.html

@@ -11,7 +11,7 @@
 
 ## Prerequisites
 
-1. `JDK` - Oracle or OpenJDK, preferably version 17.
+1. `JDK` - Oracle or OpenJDK, preferably version 25. GigaSpaces 18.0.1 requires Java 25.
 2. [Maven](https://maven.apache.org/install.html)
 3. `curl` command line client url
 4. Java IDE such as [Intellij Community Edition](https://www.jetbrains.com/idea/download/)
@@ -35,34 +35,34 @@ You can verify with the following:
 ```
 $ helm list
 NAME     	NAMESPACE	REVISION	UPDATED                                	STATUS  	CHART              	APP VERSION
-manager  	default  	1       	2024-03-26 13:58:14.976120909 -0400 EDT	deployed	xap-manager-17.1.0 	           
-operator 	default  	1       	2024-03-26 13:58:23.440944168 -0400 EDT	deployed	xap-operator-17.1.0	           
-processor	default  	1       	2024-03-26 13:58:32.081939187 -0400 EDT	deployed	xap-pu-17.1.0      	
+manager  	default  	1       	2026-12-02 15:22:16.67747036 -0500 EST 	deployed	xap-manager-18.0.1 	           
+operator 	default  	1       	2026-12-02 15:22:18.435765092 -0500 EST	deployed	xap-operator-18.0.1	           
+processor	default  	1       	2026-12-02 15:22:19.873355292 -0500 EST	deployed	xap-pu-18.0.1      	           
 ```
 ```
 $ kubectl get all
-NAME                                READY   STATUS    RESTARTS        AGE
-pod/processor-xap-pu-0              1/1     Running   3 (2m26s ago)   6h25m
-pod/xap-manager-0                   1/1     Running   0               17s
-pod/xap-operator-5d8958869d-bxv79   1/1     Running   0               11s
+NAME                                READY   STATUS    RESTARTS   AGE
+pod/processor-xap-pu-0              1/1     Running   0          19s
+pod/xap-manager-0                   1/1     Running   0          85s
+pod/xap-operator-6dfd4949f7-p6gqz   1/1     Running   0          84s
 
-NAME                          TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)                               AGE
-service/kubernetes            ClusterIP   10.96.0.1        <none>        443/TCP                               48d
-service/manager-np            NodePort    10.101.148.130   <none>        8090:31238/TCP                        16s
-service/processor-xap-pu-hs   ClusterIP   None             <none>        <none>                                6h26m
-service/webhook-server        ClusterIP   10.98.183.188    <none>        8443/TCP                              11s
-service/xap-manager-hs        ClusterIP   None             <none>        2181/TCP,2888/TCP,3888/TCP,4174/TCP   18s
-service/xap-manager-service   ClusterIP   10.99.255.124    <none>        8090/TCP,4174/TCP                     18s
+NAME                          TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)                                        AGE
+service/kubernetes            ClusterIP   10.96.0.1        <none>        443/TCP                                        14d
+service/manager-np            NodePort    10.110.140.247   <none>        9090:30779/TCP                                 85s
+service/processor-xap-pu-hs   ClusterIP   None             <none>        <none>                                         19s
+service/webhook-server        ClusterIP   10.107.156.19    <none>        8443/TCP                                       84s
+service/xap-manager-hs        ClusterIP   None             <none>        2181/TCP,2281/TCP,2888/TCP,3888/TCP,4174/TCP   85s
+service/xap-manager-service   ClusterIP   10.98.68.103     <none>        4174/TCP,9090/TCP                              85s
 
 NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
-deployment.apps/xap-operator   1/1     1            1           11s
+deployment.apps/xap-operator   1/1     1            1           84s
 
 NAME                                      DESIRED   CURRENT   READY   AGE
-replicaset.apps/xap-operator-5d8958869d   1         1         1       11s
+replicaset.apps/xap-operator-6dfd4949f7   1         1         1       84s
 
 NAME                                READY   AGE
-statefulset.apps/processor-xap-pu   1/1     6h25m
-statefulset.apps/xap-manager        1/1     17s
+statefulset.apps/processor-xap-pu   1/1     19s
+statefulset.apps/xap-manager        1/1     85s
 ```
 *The first time it is run it may take a few minutes. Continue to the next step when you see the pods are running.*
 
@@ -73,36 +73,36 @@ statefulset.apps/xap-manager        1/1     17s
 You can verify with the following:
 ```
 $ kubectl get all
-NAME                                READY   STATUS    RESTARTS      AGE
-pod/payment-feeder-jjd8g            1/1     Running   0             4m31s
-pod/processor-xap-pu-0              1/1     Running   0             3m31s
-pod/rest-app-5dbfc58fcc-w4h9d       1/1     Running   1 (67s ago)   4m23s
-pod/xap-manager-0                   1/1     Running   0             7m51s
-pod/xap-operator-5d8958869d-zmkt6   1/1     Running   0             7m42s
+NAME                                READY   STATUS    RESTARTS   AGE
+pod/payment-feeder-s9dcs            1/1     Running   0          2m6s
+pod/processor-xap-pu-0              1/1     Running   0          2m33s
+pod/rest-app-57b9d985b-cctg8        1/1     Running   0          2m6s
+pod/xap-manager-0                   1/1     Running   0          3m39s
+pod/xap-operator-6dfd4949f7-p6gqz   1/1     Running   0          3m38s
 
-NAME                          TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)                               AGE
-service/kubernetes            ClusterIP   10.96.0.1        <none>        443/TCP                               9m45s
-service/manager-np            NodePort    10.105.79.153    <none>        8090:30461/TCP                        7m50s
-service/processor-xap-pu-hs   ClusterIP   None             <none>        <none>                                3m32s
-service/rest-app              NodePort    10.100.45.17     <none>        8080:30110/TCP                        4m23s
-service/webhook-server        ClusterIP   10.111.156.173   <none>        8443/TCP                              7m42s
-service/xap-manager-hs        ClusterIP   None             <none>        2181/TCP,2888/TCP,3888/TCP,4174/TCP   7m51s
-service/xap-manager-service   ClusterIP   10.103.105.134   <none>        8090/TCP,4174/TCP                     7m51s
+NAME                          TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)                                        AGE
+service/kubernetes            ClusterIP   10.96.0.1        <none>        443/TCP                                        14d
+service/manager-np            NodePort    10.110.140.247   <none>        9090:30779/TCP                                 3m39s
+service/processor-xap-pu-hs   ClusterIP   None             <none>        <none>                                         2m33s
+service/rest-app              NodePort    10.99.203.113    <none>        8080:31382/TCP                                 2m6s
+service/webhook-server        ClusterIP   10.107.156.19    <none>        8443/TCP                                       3m38s
+service/xap-manager-hs        ClusterIP   None             <none>        2181/TCP,2281/TCP,2888/TCP,3888/TCP,4174/TCP   3m39s
+service/xap-manager-service   ClusterIP   10.98.68.103     <none>        4174/TCP,9090/TCP                              3m39s
 
 NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
-deployment.apps/rest-app       1/1     1            1           4m23s
-deployment.apps/xap-operator   1/1     1            1           7m42s
+deployment.apps/rest-app       1/1     1            1           2m6s
+deployment.apps/xap-operator   1/1     1            1           3m38s
 
 NAME                                      DESIRED   CURRENT   READY   AGE
-replicaset.apps/rest-app-5dbfc58fcc       1         1         1       4m23s
-replicaset.apps/xap-operator-5d8958869d   1         1         1       7m42s
+replicaset.apps/rest-app-57b9d985b        1         1         1       2m6s
+replicaset.apps/xap-operator-6dfd4949f7   1         1         1       3m38s
 
 NAME                                READY   AGE
-statefulset.apps/processor-xap-pu   1/1     3m31s
-statefulset.apps/xap-manager        1/1     7m51s
+statefulset.apps/processor-xap-pu   1/1     2m33s
+statefulset.apps/xap-manager        1/1     3m39s
 
-NAME                       COMPLETIONS   DURATION   AGE
-job.batch/payment-feeder   0/1           4m31s      4m31s
+NAME                       STATUS    COMPLETIONS   DURATION   AGE
+job.batch/payment-feeder   Running   0/1           2m6s       2m6s
 ```
 
 ## 3. Validation on Kubernetes environment
@@ -113,24 +113,24 @@ If running on minikube, you can get access to the service's NodePort using `mini
 
 | Service | Description | Command |
 | ----- | ----- | -----|
-| xap-manager | Ops-UI | `minikube service manager-np --url`|
+| xap-manager | SpaceDeck (web UI) | `minikube service manager-np --url`|
 | rest-app | Use curl to access it | `minikube service rest-app --url` |
 
 
-1. Copy the xap-manager url and paste in your browser's url bar.  
-Click on 'Monitor my services' | click on the 'processor' service | click on the 'Space:processor-space' button (top right corner).  
+1. Copy the xap-manager url and paste in your browser's url bar. This opens SpaceDeck, the GigaSpaces web UI.  
+Click on **Spaces** | click on **processor-space**.  
 You should see a list of types. See screenshot below.  
-![Screenshot of types](https://github.com/GigaSpaces-ProfessionalServices/gs-core-dev-training/blob/main/gs-core-dev-training/lab20-billing_app-example/Pictures/ops_ui-types.png)
+![Screenshot of types](https://github.com/GigaSpaces-ProfessionalServices/gs-core-dev-training/blob/main/gs-core-dev-training/lab20-billing_app-example/Pictures/spacedeck-types.png)
 
-2. You can also run queries from the ops-ui. Choose the 'SQL Editor' pane. We have run `SELECT * from "com.mycompany.app.model.User" LIMIT 10`
-   ![Screenshot of query](https://github.com/GigaSpaces-ProfessionalServices/gs-core-dev-training/blob/main/gs-core-dev-training/lab20-billing_app-example/Pictures/ops_ui-query.png)
+2. You can also run queries from SpaceDeck. Click on **Data Query**, select `processor-space` and run, for example, `SELECT * FROM "com.mycompany.app.model.User" LIMIT 10`
+   ![Screenshot of query](https://github.com/GigaSpaces-ProfessionalServices/gs-core-dev-training/blob/main/gs-core-dev-training/lab20-billing_app-example/Pictures/spacedeck-query.png)
 3. Go to `<minikube service rest-app url>/swagger-ui/index.html`. This is the REST applications's Swagger endpoint. You can use this to experiment with the REST commands.
    ![Screenshot of rest app swagger](https://github.com/GigaSpaces-ProfessionalServices/gs-core-dev-training/blob/main/gs-core-dev-training/lab20-billing_app-example/Pictures/rest_app-swagger.png)
 4. Or you can check the rest application by running curl commands against it.
 Visit this [page](example_curl_commands.md) for a list of curl commands that can be run.
 
 ## Other Kubernetes environment
-1. To get access to the ops ui, `kubectl port-forward svc/xap-manager-service 8090:8090`. The ops-ui should be available on `localhost:8090`. Check the minikube section above for notes on the ops-ui.
+1. To get access to SpaceDeck, `kubectl port-forward svc/xap-manager-service 9090:9090`. SpaceDeck should be available on `localhost:9090`. Check the minikube section above for notes on SpaceDeck.
 2. For the rest application, `kubectl port-forward deployment/rest-app 8080:8080`.  
 3. Go to `localhost:8080/swagger-ui/index.html`. This is the REST applications's Swagger endpoint. You can use this to experiment with the REST commands.
 4. Alternatively, visit this [page](example_curl_commands.md) for a list of curl commands that can be run.
@@ -149,6 +149,7 @@ Start the service grid
    *The REST application is used for reporting on the bill payment application*
 5. Go to `localhost:8080/swagger-ui/index.html`. This is the REST applications's Swagger endpoint. You can use this to experiment with the REST commands.
 6. Alternatively, visit this [page](example_curl_commands.md) for a list of curl commands that can be run.
+7. SpaceDeck, the GigaSpaces web UI, is available on `localhost:9090`. See the minikube section above for how to view the types and run queries.
 
 ## 4. Troubleshooting
 

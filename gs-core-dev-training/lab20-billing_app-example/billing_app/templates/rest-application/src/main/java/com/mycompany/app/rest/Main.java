@@ -27,7 +27,6 @@ import org.openspaces.core.transaction.manager.DistributedJiniTxManagerConfigure
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
 import org.springframework.context.annotation.*;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
@@ -41,9 +40,11 @@ import org.springframework.web.bind.annotation.RestController;
 @EnableTransactionManagement
 @PropertySource("classpath:application.properties")
 //@EnableSwagger2
-@SpringBootApplication(exclude = {
-    SecurityAutoConfiguration.class,
-    org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration.class
+// Spring Boot 4 auto-configuration class names. excludeName is used because these modules
+// (spring-boot-security, spring-boot-jdbc) are not dependencies of this project.
+@SpringBootApplication(excludeName = {
+    "org.springframework.boot.security.autoconfigure.SecurityAutoConfiguration",
+    "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration"
 })
 public class Main {
 

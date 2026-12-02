@@ -10,13 +10,12 @@
     <name>rest-application</name>
 
     <properties>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
+        <maven.compiler.source>25</maven.compiler.source>
+        <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <gigaspaces.version>{{gigaspaces.version}}</gigaspaces.version>
         <spring.boot.version>{{spring.boot.version}}</spring.boot.version>
         <springdoc.version>{{springdoc.version}}</springdoc.version>
-        <jackson.version>2.15.4</jackson.version>
     </properties>
 
     <repositories>
@@ -93,7 +92,7 @@
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
-            <version>${jackson.version}</version>
+            <!-- version managed by spring-boot-starter-parent -->
         </dependency>
     </dependencies>
 

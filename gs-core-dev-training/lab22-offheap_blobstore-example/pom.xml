@@ -21,7 +21,7 @@
         <maven.compiler.release>25</maven.compiler.release>
         <java.version>25</java.version>
         <!-- The off-heap read paths shown in this lab need 18.0.1 or later. -->
-        <gigaspaces.version>18.0.1-SNAPSHOT</gigaspaces.version>
+        <gigaspaces.version>18.0.1</gigaspaces.version>
     </properties>
     <modules>
         <module>model</module>

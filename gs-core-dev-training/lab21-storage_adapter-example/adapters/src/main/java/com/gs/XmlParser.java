@@ -44,7 +44,7 @@ public class XmlParser {
 
         if (!hasChildElements) {
             if (includeTextContent) {
-                parent.put(tagName, element.getTextContent().trim());
+                putValue(parent, tagName, element.getTextContent().trim());
             }
         } else {
             Map<String, Object> childMap = new LinkedHashMap<>();
@@ -61,7 +61,27 @@ public class XmlParser {
                     parseElement((Element) child, childMap);
                 }
             }
-            parent.put(tagName, childMap);
+            putValue(parent, tagName, childMap);
+        }
+    }
+
+    /**
+     * Adds a value to the map. If the tag already exists (a repeated element, such as several
+     * {@code <item>} elements), the values are collected in a {@code List} in document order.
+     * The parser itself only stores a String or a Map, so an existing List is always one created here.
+     */
+    @SuppressWarnings("unchecked")
+    private void putValue(Map<String, Object> parent, String tagName, Object value) {
+        Object existing = parent.get(tagName);
+        if (existing == null) {
+            parent.put(tagName, value);
+        } else if (existing instanceof List) {
+            ((List<Object>) existing).add(value);
+        } else {
+            List<Object> values = new ArrayList<>();
+            values.add(existing);
+            values.add(value);
+            parent.put(tagName, values);
         }
     }
 

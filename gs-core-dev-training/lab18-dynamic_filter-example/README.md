@@ -30,7 +30,7 @@ The hint has no effect on correctness - it is purely an optimization directive. 
 1. Change the `gigaspaces.version` in the `pom.xml` and correct the space name in all `main()` programs, if needed.
 2. Copy the entire `runConfigurations` folder and its contents from this project, into the `.idea` directory. You will need to restart Intellij.
 3. Make sure the `GS_LOOKUP_LOCATORS` and `GS_LOOKUP_GROUPS` environment variables are set correctly.  
-   For example, the `GS_LOOKUP_LOCATORS=localhost` and `GS_LOOKUP_GROUPS=xap-17.2.2`.
+   For example, the `GS_LOOKUP_LOCATORS=localhost` and `GS_LOOKUP_GROUPS=xap-18.0.1`.
 
    In each of the Intellij run configurations, there will be VM options that will reference these environment variables.
 
@@ -41,10 +41,7 @@ The hint has no effect on correctness - it is purely an optimization directive. 
 4. Build the project: `mvn package`
 
 ## Instructions
-**Before starting**: The model intentionally omits indexes on join fields so the performance difference between query strategies is clearly visible in the benchmark. XAP's query-without-index protective mode blocks such queries by default, so it must be disabled. Edit `service-overrides.sh` or `service-overrides.bat`:
-```
-export GS_OPTIONS_EXT="-Dcom.gs.protectiveMode.queryWithoutIndex=false"
-```
+**Note:** The model intentionally omits indexes on join fields so the performance difference between query strategies is clearly visible in the benchmark. Each full scan logs a `The query contains unIndexed fields` warning in the GSC log, but the query is not blocked: the query-without-index protective mode (`com.gs.protectiveMode.queryWithoutIndex`) is off by default.
 
 1. Start the demo:  
    Go to `$GS_HOME/bin`  
@@ -59,7 +56,7 @@ export GS_OPTIONS_EXT="-Dcom.gs.protectiveMode.queryWithoutIndex=false"
 ### Expected Results
 
 1. Running without the hint and with no routing takes much longer than the other strategies - `Courses` and `StudentCourses` both require full scans across all partitions with no filtering.
-2. The protective mode warning (`The query contains unIndexed fields`) appears in the GSC log for all three JDBC strategies, not just the no-hint case. This is because `Courses` has no index on the join field and always requires a full scan regardless of the hint. The `DYNAMIC_FILTER` hint reduces the scan on `StudentCourses` (replacing a full scan with a targeted dynamic filter), but does not eliminate the `Courses` full scan.
+2. The unindexed-query warning (`The query contains unIndexed fields`) appears in the GSC log for all three JDBC strategies, not just the no-hint case. This is because `Courses` has no index on the join field and always requires a full scan regardless of the hint. The `DYNAMIC_FILTER` hint reduces the scan on `StudentCourses` (replacing a full scan with a targeted dynamic filter), but does not eliminate the `Courses` full scan.
 3. `joinWithDynamicFilter` is significantly faster than the other JDBC strategies. The hint causes XAP to use the routing keys derived from the `Student` result to filter `StudentCourses` partition-by-partition, rather than scatter-gathering the full table. The final `Courses` scan is still full but operates on a smaller intermediate result set.
 4. `com.gs.colocated.StudentCourses` routes by `courseId`, aligning it with `Courses` (which routes by `id`). However, in this three-way join, the optimizer cannot exploit that colocation because the first join (Student → StudentCourses) produces an intermediate result rather than a base table access, preventing a partition-local join for the second leg.
 5. Since the query plan is cached, the second run is faster than the first across all strategies. Running services typically encounter the same query patterns repeatedly, so the cached plan benefit compounds over time.
