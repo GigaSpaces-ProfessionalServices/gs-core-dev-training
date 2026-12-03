@@ -22,6 +22,7 @@ $GS_HOME/bin/gs.sh service list
 $GS_HOME/bin/gs.sh service undeploy <name>
 ```
 Use `gs.sh space info --type-stats <space-name>` to see the objects in a space.
+You can also do this in SpaceDeck at http://localhost:9090: the **Processing Units** page lists what's deployed, and each row's **⋮** menu has **Undeploy**.
 
 **1.1** Open gs-core-dev-training/lab11-space_based_remoting-solution project with Intellij (open pom.xml)<br>
 **1.2** Run mvn package

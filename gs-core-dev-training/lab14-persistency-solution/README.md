@@ -146,7 +146,11 @@ $GS_HOME/bin/gs.sh service deploy BillBuddy-space ~/gs-core-dev-training/lab14-p
 ```
 $GS_HOME/bin/gs.sh service deploy BillBuddyPersistency ~/gs-core-dev-training/lab14-persistency-solution/BillBuddyPersistency/target/BillBuddyPersistency.jar
 ```
-4. Validate that the Mirror service is deployed. BillBuddyPersistency is listed with type MIRROR:
+4. Validate that the Mirror service is deployed. Open SpaceDeck at http://localhost:9090 and go to **Processing Units**. BillBuddyPersistency is listed with type mirror:
+
+![snapshot](./Pictures/Picture2.png)
+
+   Or from the command line, where it is listed with type MIRROR:
 ```
 $GS_HOME/bin/gs.sh service list
 
@@ -154,7 +158,13 @@ NAME                    TYPE        SPACE              TOPOLOGY           STATUS
 BillBuddy-space         STATEFUL    BillBuddy-space    partitioned 2,1    INTACT    BillBuddy_Space.jar         false       4
 BillBuddyPersistency    MIRROR      mirror-service     -                  INTACT    BillBuddyPersistency.jar    false       1
 ```
-5. Check the GSC log of the mirror service to validate that both primary space instances (one per partition) are connected to it:
+5. Check the GSC log of the mirror service to validate that both primary space instances (one per partition) are connected to it.
+   In SpaceDeck, click **BillBuddyPersistency**, open the **⋮** menu of the BillBuddyPersistency~1 instance and select **View Log**.
+   Type `Channel established` in the search box and use the arrows to find the two `mirror-service` lines, one for BillBuddy-space1 and one for BillBuddy-space2:
+
+![snapshot](./Pictures/Picture3.png)
+
+   Or search the log files from the command line:
 ```
 grep "mirror-service\] - Channel established" $GS_HOME/logs/*gsc*.log
 
@@ -213,7 +223,14 @@ grep "mirror-service\] - Channel established" $GS_HOME/logs/*gsc*.log
 #### 2.9 Monitoring the Mirror service
 
 Each primary space instance replicates its operations to the mirror service over a replication channel.
-Find the primary instances:
+
+In SpaceDeck, go to **Spaces** → `BillBuddy-space` → **Instances** and click the Instance ID of a PRIMARY instance.
+The **Replication Statistics** panel has one section per channel: one to the backup instance (`BillBuddy-space_container1_1:BillBuddy-space`)
+and one to the mirror service (`mirror-service_container:mirror-service`). Scroll down to the mirror service section:
+
+![snapshot](./Pictures/Picture5.png)
+
+To see the same statistics from the command line, find the primary instances:
 ```
 $GS_HOME/bin/gs.sh space list-instances BillBuddy-space
 
@@ -240,11 +257,13 @@ The CHANNELS section has one channel to the backup instance and one channel to t
    ...
    Total Num. Of Replicated Packets                74
 ```
+SpaceDeck and the CLI use slightly different labels for the same fields (for example SpaceDeck *Channel state*, CLI `Channel State`):
+
 * `Channel State` ACTIVE: the primary is connected to the mirror.
 * `Total Num. Of Replicated Packets`: the number of replication packets this primary sent to the mirror.
 * `Last Key To Replicate` equal to `Last Confirmed Key From Target`: the mirror has confirmed everything; no operations are waiting to be persisted.
 
-Run the PaymentFeeder again and repeat the command to watch the numbers grow.
+Run the PaymentFeeder again and reopen the panel (or repeat the command) to watch the numbers grow.
 
 #### 2.10 Compare the number of mirror operations against the overall number of POJOs you have.
 Add up `Total Num. Of Replicated Packets` of the mirror channel for both primaries and compare it with the number of rows in the database tables (2.8).
