@@ -12,7 +12,7 @@ During this lab you will explore the BillBuddy application
 Event Driven Architecture and will implement 
 the “Processing Fee Polling Container”. 
 In this lab you will have to implement the Processing Fee Event Container. 
-You will monitor events using the gs.sh CLI and the REST API, but first here is a full description of the BillBuddy Event Driven architecture. 
+You will monitor events using SpaceDeck, the gs.sh CLI and the REST API, but first here is a full description of the BillBuddy Event Driven architecture. 
 ## 1 Lab setup
 Make sure you restart the service grid (or at least undeploy all Processing Units)
 
@@ -138,6 +138,16 @@ c.	Run BillBuddyAccountFeeder (from Integrated PU Container in Intellij). <br />
 d.	Run BillBuddyPaymentFeeder (from Integrated PU Container in Intellij). <br />
 e.	Query Payment and see the status set to PROCESSED: <br />
 
+Open SpaceDeck at http://localhost:9090, go to **Data Query**, select `BillBuddy-space` and run:
+
+```
+SELECT paymentId, paymentAmount, description, status FROM "com.gs.billbuddy.model.Payment"
+```
+
+![Screenshot](./Pictures/Picture3.png)
+
+Or query from the command line:
+
 ```
 $GS_HOME/bin/gs.sh space query --max-results=5 --columns=paymentAmount --columns=description --columns=status BillBuddy-space com.gs.billbuddy.model.Payment
 
@@ -173,6 +183,16 @@ curl -G http://localhost:9090/api/v3/spaces/BillBuddy-space/query \
 
 f.	Query ProcessingFee and validate they are written to the space: <br />
 
+In SpaceDeck **Data Query**:
+
+```
+SELECT amount, description, dependentPaymentId, status FROM "com.gs.billbuddy.model.ProcessingFee"
+```
+
+![Screenshot](./Pictures/Picture4.png)
+
+Or from the command line:
+
 ```
 $GS_HOME/bin/gs.sh space query --max-results=5 --columns=amount --columns=description --columns=dependentPaymentId --columns=status BillBuddy-space com.gs.billbuddy.model.ProcessingFee
 
@@ -184,7 +204,19 @@ amount                 description    dependentPaymentId     status
 6.8472                 CLOTHES        A2^1795039152435^18    PROCESSED
 ```
 
-g.	Monitor Event Containers activity using the REST API. Run it a few times and watch `processedEvents` go up: <br />
+g.	Check the event container log lines of a deployed space instance. In SpaceDeck, go to **Processing Units** → `BillBuddy-space`.
+Open the **⋮** menu of a PRIMARY instance and select **View Log**. Type `PollingEventContainer` in the search box and use the arrows to step through the matches: <br />
+
+![Screenshot](./Pictures/Picture5.png)
+
+h.	Monitor Event Containers activity. In SpaceDeck, go to **Spaces** → `BillBuddy-space` → **Event Containers**.
+The table lists both polling containers with their status and the number of processed and failed events.
+Use the column picker (top right of the table) to show or hide columns, such as the receive timeout or the query template.
+Refresh the page a few times and watch **Processed** go up: <br />
+
+![Screenshot](./Pictures/Picture6.png)
+
+You can also get the statistics from the REST API. Run it a few times and watch `processedEvents` go up: <br />
 
 ```
 curl http://localhost:9090/api/v3/pus/BillBuddy-space/eventContainers/statistics
