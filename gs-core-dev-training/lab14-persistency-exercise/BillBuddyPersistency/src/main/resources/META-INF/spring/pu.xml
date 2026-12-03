@@ -5,11 +5,11 @@
        http://www.openspaces.org/schema/core http://www.openspaces.org/schema/core/openspaces-core.xsd">
 
     <!-- DATASOURCE CONFIGURATION -->
-    <!-- A JDBC datasource pool that connects to MySQL. -->
+    <!-- A JDBC datasource that connects to PostgreSQL (docker-compose.yaml in the lab directory).
+         For the optional native MySQL setup, see MYSQL.md. -->
     <bean id="dataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
-        <!-- property name="driverClassName" value="com.mysql.cj.jdbc.Driver"/ -->
-        <property name="driverClassName" value="com.mysql.jdbc.Driver"/>
-        <property name="url" value="jdbc:mysql://localhost:3306/jbillbuddy"/>
+        <property name="driverClassName" value="org.postgresql.Driver"/>
+        <property name="url" value="jdbc:postgresql://localhost:5432/jbillbuddy"/>
         <property name="username" value="jbillbuddy"/>
         <property name="password" value="Giga1234$"/>
     </bean>
@@ -22,7 +22,9 @@
         <property name="packagesToScan" value="<//TODO: Fill in the package to be scanned>"/>
         <property name="hibernateProperties">
             <props>
-                <prop key="hibernate.dialect">org.hibernate.dialect.MySQL8Dialect</prop>
+                <prop key="hibernate.dialect">org.hibernate.dialect.PostgreSQLDialect</prop>
+                <!-- "User" is a reserved word in PostgreSQL: quote all generated identifiers -->
+                <prop key="hibernate.globally_quoted_identifiers">true</prop>
                 <prop key="hibernate.cache.provider_class">org.hibernate.cache.internal.NoCachingRegionFactory</prop>
                 <prop key="hibernate.cache.use_second_level_cache">false</prop>
                 <prop key="hibernate.cache.use_query_cache">false</prop>

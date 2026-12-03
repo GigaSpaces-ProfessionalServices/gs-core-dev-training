@@ -6,17 +6,26 @@
 1.  Enable Transaction processing 
 2.  Practice the concept transactional operations
 3.  Implement the necessary modification to make required operations transactional
-4.  Learn how to monitor transactions using gs-ui
+4.  Learn how to monitor transactions using the REST API
 
 ###### Lab Description
 This lab includes 4 exercises:
 1. 	Transactional operations design. 
 2.	Implement transaction operations at the client layer.
 3. 	Implement transaction operations at the space layer.
-4. 	Monitor transactions using gs-ui.
+4. 	Monitor transactions using the REST API.
 
 ## 1 Lab setup
-Make sure you restart the service grid and gs-ui (or at least undeploy all Processing Units using gs-ui)
+Make sure you restart the service grid (or at least undeploy all Processing Units)
+
+```
+$GS_HOME/bin/gs.sh host run-agent --auto --gsc=6
+```
+In another console window, check what's deployed and undeploy anything left over from a previous lab:
+```
+$GS_HOME/bin/gs.sh service list
+$GS_HOME/bin/gs.sh service undeploy <name>
+```
 
 1.1 Open gs-core-dev-training/lab13-transactions-exercise project with intellij (open pom.xml) <br />
 1.2 Run mvn package
@@ -71,10 +80,28 @@ Not much editing is required. Find the method you need to annotate.
         just specify how you should modify your code.
         Present your proposed modification to the trainer.
 
-## 4	Monitor transactions using gs-ui
-4.1	Deploy your space to the grid service.<br />
+## 4	Monitor transactions using the REST API
+4.1	Deploy your space to the service grid (stop BillBuddy_Space first if it is running in your IDE):<br />
+
+```
+$GS_HOME/bin/gs.sh service deploy BillBuddy-space ~/gs-core-dev-training/lab13-transactions-exercise/BillBuddy_Space/target/BillBuddy_Space.jar
+```
+
 4.2	Run the AccountFeeder.<br />
 4.3	Run the PaymentFeeder.<br />
-4.4	Go to gs-ui and watch ACTIVE transactions using the transaction operation.
+4.4	While the PaymentFeeder is running, list the ACTIVE transactions of the space with the REST API:
 
-![Screenshot](./Pictures/Picture2.png)
+```
+curl http://localhost:9090/api/v3/spaces/BillBuddy-space/transactions
+```
+
+Each entry is a transaction that is currently open. You should see transactions opened by the polling event containers in each partition
+and by the PaymentFeeder. The ids change as transactions are committed and new ones start. Example output (one entry per line for readability):
+
+```
+[{"id":"6007","type":"Distributed","lease":-1,"startTime":1795114620118,"status":"Active","numberOfLockedObjects":0,"endTime":-1},
+ {"id":"5007","type":"Distributed","lease":-1,"startTime":1795114620110,"status":"Active","numberOfLockedObjects":0,"endTime":-1},
+ {"id":"4007","type":"Distributed","lease":-1,"startTime":1795114619089,"status":"Active","numberOfLockedObjects":0,"endTime":-1}]
+```
+
+If the list is empty (`[]`) while payments are being processed, your event containers and PaymentFeeder are not running under a transaction.
