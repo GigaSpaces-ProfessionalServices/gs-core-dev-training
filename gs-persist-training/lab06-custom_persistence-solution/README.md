@@ -1,4 +1,4 @@
-# xap-persist-training - lab06-custom_persistence-solution
+# gs-persist-training - lab06-custom_persistence-solution
 
 ## Lab Goals
 
@@ -8,13 +8,15 @@ Implement and configure persistency for Space class using custom persistency imp
 
 1. During this lab you will deploy the BillBuddy application and persist data from the space to a relational database using a custom persistency hook implementation.
 2. We will utilize standard JDBC calls instead of Hibernate.
-3. The lab already includes an implemented DAO with all JDBC code in it. You are only required to modify the relevant XAP files and `pu.xml`.
+3. The lab already includes an implemented DAO with all JDBC code in it. You are only required to modify the relevant GigaSpaces files and `pu.xml`.
 4. You can use this demo as a reference for any other implementation you require.
 5. Once you persist the space class to the database, you will configure initial load to load the space class previously stored in the relational database.
 
 ## Lab setup
 
-Make sure you restart gs-agent and gs-ui (or at least undeploy all Processing Units using gs-ui)
+Make sure you restart gs-agent (or at least undeploy all Processing Units). You can check what is deployed, and undeploy it,
+in SpaceDeck at http://localhost:9090 (**Processing Units** page, **⋮** menu → **Undeploy**) or with
+`./gs.sh pu list` and `./gs.sh pu undeploy <name>`.
 
 In this lab we will cover:
 
@@ -61,9 +63,8 @@ This lab uses Docker Compose to run PostgreSQL, instead of installing a database
 Note that going that route means reverting the `dataSource` beans, driver dependency, and the DAO SQL
 back to MySQL; see the "Known Gotchas" section below.)
 
-**Note:** this container listens on host port **5433**, not the usual 5432. That's reserved on this
-machine for other labs' `billbuddy-postgres` container (Lab 3's mirror DB). Adjust if that's not the
-case for you.
+**Note:** this container listens on host port **5433**, not the usual 5432, so it can run alongside the
+`billbuddy-postgres` container from Labs 3 and 4, which uses 5432.
 
 1. Make sure Docker is installed and running.
 2. From this directory, start PostgreSQL:
@@ -82,7 +83,8 @@ case for you.
    ```
 
    Output: no tables yet (the DAO layer creates them itself on first connect, via `initWithCreateIfMissing()`).
-4. To stop it later: `docker compose down` (add `-v` to also delete the `postgres_data` volume).
+4. To stop it later: `docker compose down`. The data is kept in the `postgres_data` directory next to `docker-compose.yaml`;
+   delete that directory to start from an empty database (on Linux it is owned by the container user, so you may need `sudo rm -rf postgres_data`).
 
 ## 3. Mirror Service Configuration and Setup
 
@@ -149,7 +151,7 @@ case for you.
    ```
    ./gs.sh host run-agent --auto --gsc=5
    ```
-3. Run gs-ui.
+3. (Optional) Open SpaceDeck at http://localhost:9090 to watch the deployment.
 4. Deploy BillBuddy_Space to the service grid:
 
    ```
@@ -198,40 +200,55 @@ case for you.
      1. Use the following command to view your table list. These tables were created on the fly by the custom DAO layer's `initWithCreateIfMissing()`:
 
         ```
-        \dt
+        custbillbuddy=# \dt
+                   List of relations
+         Schema |     Name      | Type  | Owner
+        --------+---------------+-------+-------
+         public | app_user      | table | root
+         public | merchant      | table | root
+         public | payment       | table | root
+         public | processingfee | table | root
+        (4 rows)
         ```
      2. Select the content of any table by issuing the following command:
 
         ```
-        select * from merchant;
+        custbillbuddy=# select * from merchant;
+         merchantaccountid |      name       |      receipts      |     feeamount      |  category   | status
+        -------------------+-----------------+--------------------+--------------------+-------------+--------
+                         1 | Like Pace       |             156.32 | 1.1263394635441557 | PHOTO       | ACTIVE
+                         2 | Konegsad        |              45.28 | 0.5630673482383359 | ELECTRONICS | ACTIVE
+                         3 | SomeDisk        |              40.81 | 0.9235089161697825 | PHOTO       | ACTIVE
+        ...
         ```
-     3. Validate the results.
-
-     ![snapshot](Pictures/Picture1.png)
+     3. Validate the results: the row counts of `app_user`, `merchant`, `payment` and `processingfee` should match
+        the object counts in the space (SpaceDeck **Spaces** → `BillBuddy-space` → **Space Types**).
 
 ## 7. Verify Initial Load
 
 1. Stop the Payment feeder.
-2. Kill gs-agent and gs-ui.
+2. Kill gs-agent (`./gs.sh host kill-agent`).
 3. Make sure the PostgreSQL container is up and running (`docker compose up -d`).
-4. Run gs-agent.
-5. Run gs-ui.
-6. Deploy BillBuddy_Space to the service grid.
-7. Check that the space loaded Users, Merchants, Payments, and Processing Fees. Via the CLI:
-   `./gs.sh space info --type-stats BillBuddy-Space`.
-
-   ```
-   ./gs.sh space info --type-stats BillBuddy-Space
-   ```
+4. Run gs-agent (`./gs.sh host run-agent --auto --gsc=5`).
+5. (Optional) Open SpaceDeck at http://localhost:9090.
+6. Deploy BillBuddy_Space to the service grid (only the space, not BillBuddyPersistency).
+7. Check that the space loaded Users, Merchants, Payments, and Processing Fees. In SpaceDeck, go to **Spaces** →
+   `BillBuddy-space`; the **Space Types** tab lists the object count per type:
 
    ![snapshot](Pictures/Picture2.png)
+
+   Or use the CLI. The `space` commands take the space name `BillBuddy-space`, not the processing unit name `BillBuddy-Space`:
+
+   ```
+   ./gs.sh space info --type-stats BillBuddy-space
+   ```
 8. Execute a SQL statement and count that all objects have been loaded into the space:
 
    1. Connect to the PostgreSQL database.
    2. `docker exec -it billbuddy-postgres-custom psql -U root -d custbillbuddy`
    3. Run `select count(*) from payment;`
 
-## 8. Known Gotchas (XAP 17.3.0 / PostgreSQL)
+## 8. Known Gotchas (GigaSpaces 18.0.1 / PostgreSQL)
 
 This lab was upgraded from MySQL to PostgreSQL. Unlike the Hibernate-based labs, this one uses fully
 hand-written JDBC (see `BillBuddyModel`'s `com.c123.billbuddy.dao` package), so the migration meant
@@ -266,3 +283,11 @@ doesn't catch; only actual deployment does:
    or "space type descriptor not found" for types with no data yet, even though the load is still in
    progress or simply hasn't been asked for that type yet (types register lazily on first object of that
    type; e.g. `ProcessingFee` won't resolve as a type until at least one `ProcessingFee` has been fed).
+6. **The DAOs are not thread-safe, so the mirror lost objects.** Each DAO keeps a single `Connection`,
+   `PreparedStatement` and `ResultSet` in instance fields. The mirror receives replication batches from both
+   partitions concurrently, on different threads, so one thread could replace or close the other's statement
+   mid-write. The GSC output showed `This ResultSet is closed`, `duplicate key value violates unique constraint`
+   and `A result was returned when none was expected`, and the database ended up a row or two short of the space
+   (for example 19 rows in `app_user` for 20 users). Fixed by making `BaseDAO.writeObjectToDB()` and
+   `deleteFromObjectToDB()` `synchronized`, which serializes the writes per DAO (each DAO has its own connection).
+   With that, the table row counts match the space.

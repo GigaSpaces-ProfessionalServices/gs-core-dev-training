@@ -10,7 +10,7 @@
 		<property name="properties">
 			<props>
 				<prop key="space.name">v2-space</prop>
-				<prop key="lookup.groups">xap-17.3.0</prop>
+				<prop key="lookup.groups">xap-18.0.1</prop>
 			</props>
 		</property>
 	</bean>

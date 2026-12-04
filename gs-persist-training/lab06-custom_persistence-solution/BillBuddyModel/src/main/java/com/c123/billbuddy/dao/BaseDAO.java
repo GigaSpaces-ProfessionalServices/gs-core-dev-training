@@ -130,7 +130,7 @@ public class BaseDAO {
 		return res;
 	}
 	
-	public void writeObjectToDB(Object obj){
+	public synchronized void writeObjectToDB(Object obj){
 		// Check if table exists
 		if (datasource != null && this.tableExits) {
 			
@@ -155,7 +155,7 @@ public class BaseDAO {
 	
 	}
 	
-	public void deleteFromObjectToDB(Object obj){
+	public synchronized void deleteFromObjectToDB(Object obj){
 		// Check if table exists
 		if (datasource != null && this.tableExits) {
 			

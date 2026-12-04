@@ -4,6 +4,7 @@ This repository contains the labs for GigaSpaces training:
 
 - [`gs-core-dev-training`](gs-core-dev-training) - Core Developer Training. See [gs-core-dev-training/README.md](gs-core-dev-training/README.md) for prerequisites and development IDE (Maven / IntelliJ) setup.
 - [`gs-admin-training`](gs-admin-training) - Admin Training. For more information see the [course syllabus](https://docs.google.com/spreadsheets/d/10Svq6s90eDw-Ger8TJogyVWLy0FcdfSF3EgtilCd2XY/edit#gid=0).
+- [`gs-persist-training`](gs-persist-training) - Persistence Training (formerly the `xap-persist-training` repository). See [gs-persist-training/README.md](gs-persist-training/README.md) for prerequisites (including Docker) and setup.
 
 ## Getting the labs
 
@@ -52,3 +53,16 @@ Or download the zip from this repository and extract it, preferably to your home
 | 13 | Kubernetes | minikube, Helm charts, operator, vertical scaling | [lab13-kubernetes](gs-admin-training/lab13-kubernetes) |
 | 14 | Storage Optimization | Compare storage types with heap dumps (Eclipse MAT) | [lab14-storage_optimization](gs-admin-training/lab14-storage_optimization) |
 | 15 | GigaSpaces ODSX | Setup, tiered storage, data engine | [lab15-odsx](gs-admin-training/lab15-odsx) |
+
+## Persistence Training labs
+
+| Lab | Topic | Features | Directories |
+|-----|-------|----------|-------------|
+| 01 | GigaSpaces setup and installation | Install GigaSpaces and IntelliJ, set `JAVA_HOME` and lookup groups, start the service grid, online documentation and support resources | [lab01-introduction](gs-persist-training/lab01-introduction) |
+| 02 | The BillBuddy Application | Deploy the BillBuddy space, account and payment feeders and web app: the deployment process used in the later labs | [lab02-BillBuddy_training_example](gs-persist-training/lab02-BillBuddy_training_example) |
+| 03 | Persistency - The Mirror Service | Mirror Service, asynchronous persistence (write-behind) to PostgreSQL (Docker) via Hibernate, `SpaceSynchronizationEndpointExceptionHandler`, replication statistics | [lab03-mirror-exercise](gs-persist-training/lab03-mirror-exercise)<br>[lab03-mirror-solution](gs-persist-training/lab03-mirror-solution) |
+| 04 | Initial Load - Space Classes | Hibernate `SpaceDataSource`: initial load of the full dataset from PostgreSQL, custom initial load with `@SpaceInitialLoadQuery` | [lab04-initial_load-exercise](gs-persist-training/lab04-initial_load-exercise)<br>[lab04-initial_load-solution](gs-persist-training/lab04-initial_load-solution) |
+| 05 | NoSQL Space Document Persistency | `SpaceDocument` persistence to MongoDB (Docker) with the MongoDB sync endpoint and data source, initial load of the persisted documents | [lab05-nosql_spacedocument_persistence-exercise](gs-persist-training/lab05-nosql_spacedocument_persistence-exercise)<br>[lab05-nosql_spacedocument_persistence-solution](gs-persist-training/lab05-nosql_spacedocument_persistence-solution) |
+| 06 | Custom Persistency | Custom `SpaceSynchronizationEndpoint` and `ManagedEntriesSpaceDataSource` with plain JDBC DAOs (no Hibernate), PostgreSQL (Docker), initial load | [lab06-custom_persistence-exercise](gs-persist-training/lab06-custom_persistence-exercise)<br>[lab06-custom_persistence-solution](gs-persist-training/lab06-custom_persistence-solution) |
+| 07 | Schema Evolution | Run v1 and v2 services side by side: `SpaceTypeSchemaAdapter`, Kafka (Docker) as a buffer before MongoDB, temporary and final mirrors, load v1 data into v2 | [lab07-schema_evolution](gs-persist-training/lab07-schema_evolution) |
+| 08 | Redolog explored using SQLite | SQLite-backed redo log of a space whose mirror is never deployed, flush the redo log to disk with a `DistributedTask`, inspect it in SQLite, replay it into an empty space | [lab08-redolog](gs-persist-training/lab08-redolog) |

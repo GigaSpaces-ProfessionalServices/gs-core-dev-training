@@ -28,7 +28,7 @@
     </bean>
 
     <!-- Defines an embedded space -->
-    <os-core:space-proxy id="space" space-name="${spaceName}" lookup-groups="xap-17.3.0">
+    <os-core:space-proxy id="space" space-name="${spaceName}" lookup-groups="xap-18.0.1">
         <!-- Optional: additionan space configuration goes here -->
     </os-core:space-proxy>
 

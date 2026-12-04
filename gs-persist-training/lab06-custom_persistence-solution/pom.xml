@@ -19,13 +19,12 @@
         </pluginRepository>
     </pluginRepositories>
     <properties>
-        <gigaspaces.version>17.3.0</gigaspaces.version>
+        <gigaspaces.version>18.0.1</gigaspaces.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
-        <spring.version>7.0.8</spring.version>
-        <hibernate.version>5.1.7.Final</hibernate.version>
+        <maven.compiler.source>25</maven.compiler.source>
+        <maven.compiler.target>25</maven.compiler.target>
+        <spring.version>7.0.10</spring.version>
         <jakarta.persistence.version>3.2.0</jakarta.persistence.version>
         <postgresql.version>42.7.4</postgresql.version>
     </properties>
@@ -74,11 +73,6 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-assembly-plugin</artifactId>
                 <version>3.7.1</version>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>xap-maven-plugin</artifactId>
-                <version>17.3.0</version>
             </plugin>
         </plugins>
     </build>

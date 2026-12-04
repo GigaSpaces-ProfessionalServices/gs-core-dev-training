@@ -74,7 +74,6 @@ public class SpaceReplay {
         System.out.println("About to change object type: "+ type + " uid: " +uid +"id: "+ id);
         //ToDo some limitaion on id type if id type is not supported need special care of it
         IdQuery<Object> idQuery = new IdQuery(pojoIntrospector.getType(),createIdFromIdString(id, typeDescriptor));
-        Object result = gs.change(idQuery, changeSet);
         gs.change(idQuery, changeSet);
     }
 

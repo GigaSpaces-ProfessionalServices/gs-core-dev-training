@@ -1,4 +1,4 @@
-# xap-persist-training - lab05-nosql_spacedocument_persistence-solution
+# gs-persist-training - lab05-nosql_spacedocument_persistence-solution
 
 ## Lab Goals
 
@@ -13,7 +13,9 @@ Implement and configure persistency for Space Document using MongoDB.
 
 In this lab we will install MongoDB and use the console to create the database and query information.
 
-Make sure you restart gs-agent and gs-ui (or at least undeploy all Processing Units using gs-ui)
+Make sure you restart gs-agent (or at least undeploy all Processing Units). You can check what is deployed, and undeploy it,
+in SpaceDeck at http://localhost:9090 (**Processing Units** page, **⋮** menu → **Undeploy**) or with
+`./gs.sh pu list` and `./gs.sh pu undeploy <name>`.
 
 1. Open %GS_TRAINING_HOME%/lab05-nosql_spacedocument_persistence-solution project with IntelliJ (open pom.xml)
 2. Run `mvn package`
@@ -50,7 +52,7 @@ Make sure you restart gs-agent and gs-ui (or at least undeploy all Processing Un
 This lab uses Docker Compose to run MongoDB, instead of installing it natively.
 (If you'd rather install MongoDB natively, see [MONGODB_SETUP.md](MONGODB_SETUP.md) for the old instructions.)
 
-1. Shutdown/kill all XAP processes.
+1. Shutdown/kill all GigaSpaces processes (`./gs.sh host kill-agent`).
 2. Make sure Docker is installed and running.
 3. From this directory, start MongoDB:
 
@@ -61,7 +63,8 @@ This lab uses Docker Compose to run MongoDB, instead of installing it natively.
    This starts a `mongo:7` container named `billbuddy-mongo`, exposed on `localhost:27017`. No
    authentication/user setup is needed, since the app connects with no credentials (see the `mongoClient`
    bean in each `pu.xml`), and MongoDB creates the `mnbillbuddy` database automatically on first write.
-4. To stop it later: `docker compose down` (add `-v` to also delete the `mongo_data` volume).
+4. To stop it later: `docker compose down`. The data is kept in the `mongo_data` directory next to `docker-compose.yaml`;
+   delete that directory to start from an empty database (on Linux it is owned by the container user, so you may need `sudo rm -rf mongo_data`).
 
 ## 3. Configure Projects To Mongo Persistency
 
@@ -109,11 +112,7 @@ This lab uses Docker Compose to run MongoDB, instead of installing it natively.
    ```
    ./gs.sh host run-agent --auto --gsc=5
    ```
-3. Run gs-ui:
-
-   ```
-   ./gs-ui.sh
-   ```
+3. (Optional) Open SpaceDeck at http://localhost:9090 to watch the deployment.
 4. Deploy BillBuddy_Space to the service grid:
 
    ```
@@ -124,8 +123,8 @@ This lab uses Docker Compose to run MongoDB, instead of installing it natively.
    ```
    ./gs.sh pu deploy BillBuddyPersistency <path-to-this-directory>/BillBuddyPersistency/target/BillBuddyPersistency.jar
    ```
-6. Validate the deployment via the CLI (in addition to, or instead of, gs-ui): run `./gs.sh pu list` and
-   confirm both `BillBuddy-Space` and `BillBuddyPersistency` show as `INTACT`:
+6. Validate the deployment: in SpaceDeck, the **Processing Units** page lists `BillBuddy-Space` and
+   `BillBuddyPersistency` (type mirror) as intact. Or run `./gs.sh pu list` and confirm both show as `INTACT`:
 
    ```
    ./gs.sh pu list
@@ -151,20 +150,30 @@ This lab uses Docker Compose to run MongoDB, instead of installing it natively.
    - Type `show collections` - this will display all object types stored in Mongo, similar to `show tables`:
 
      ```
-     > show collections
+     mnbillbuddy> show collections
+     com.gs.billbuddy.model.Merchant
+     ContractDocument
+     metadata
      ```
-   - Run `db.ContractDocument.find().pretty();`:
+   - Run `db.ContractDocument.find()` (or `db.ContractDocument.countDocuments()`, which should return 16):
 
      ```
-     > db.ContractDocument.find().pretty();
+     mnbillbuddy> db.ContractDocument.find()
+     [
+       {
+         _id: 'A1^1796332071505^3',
+         __type__: 'ContractDocument',
+         contractDate: ISODate('2026-12-03T21:08:24.110Z'),
+         transactionPercentFee: 0.011328637225436533,
+         merchantId: 2
+       },
+       ...
      ```
    - See that you get records for Contract documents. If you want to remove the records for re-running the test:
 
      ```
-     > db.ContractDocument.remove({})
+     mnbillbuddy> db.ContractDocument.deleteMany({})
      ```
-
-   ![snapshot](Pictures/Picture5.png)
 
 ## 6. Verify Initial Load
 
@@ -174,11 +183,12 @@ This lab uses Docker Compose to run MongoDB, instead of installing it natively.
 4. Start the service grid.
 5. Deploy BillBuddy_Space.
 6. Check that you got 16 objects for ContractDocument (that were loaded in the initial load process).
-   You can verify this via the CLI with `./gs.sh space info --type-stats BillBuddy-Space`, which lists the
-   object count per data type:
-
-   ```
-   ./gs.sh space info --type-stats BillBuddy-Space
-   ```
+   In SpaceDeck, go to **Spaces** → `BillBuddy-space`; the **Space Types** tab lists the object count per type:
 
    ![snapshot](Pictures/Picture6.png)
+
+   Or use the CLI. The `space` commands take the space name `BillBuddy-space`, not the processing unit name `BillBuddy-Space`:
+
+   ```
+   ./gs.sh space info --type-stats BillBuddy-space
+   ```

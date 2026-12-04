@@ -52,7 +52,7 @@ public class PaymentDAO extends BaseDAO {
 	}
 	
 	protected String getCreateTableSQL() throws SQLException{
-		System.out.println(getClass().getName() + " insertItem ERROR: not implemented !!!");
+		System.out.println(getClass().getName() + " getCreateTableSQL ");
 		return "CREATE TABLE payment (   paymentId varchar(255) NOT NULL,   "
 				+ "payingAccountId integer DEFAULT NULL,  "
 				+ "receivingMerchantId integer DEFAULT NULL,  "
