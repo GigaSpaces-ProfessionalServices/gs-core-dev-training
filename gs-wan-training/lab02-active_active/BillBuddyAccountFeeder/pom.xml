@@ -20,7 +20,7 @@
             <scope>compile</scope>
         </dependency>
         <!-- Overrides the reactor's "provided" scope so this jar (and the docker uber-jar
-             below) actually contains XAP client classes; needed since the feeder runs
+             below) actually contains GigaSpaces client classes; needed since the feeder runs
              outside a full GS_HOME install (e.g. in a lean JRE container). -->
         <dependency>
             <groupId>org.gigaspaces</groupId>
@@ -51,7 +51,7 @@
                         </goals>
                     </execution>
                     <execution>
-                        <!-- Self-contained jar for the Docker feeder image: bundles XAP
+                        <!-- Self-contained jar for the Docker feeder image: bundles GigaSpaces
                              client + Spring + BillBuddyModel so the runtime container
                              needs nothing beyond a JRE. -->
                         <id>docker-uber-jar</id>

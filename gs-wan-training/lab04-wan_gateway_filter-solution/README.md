@@ -14,7 +14,7 @@ Not every record belongs on every continent. Data residency rules, or simply the
 ## Prerequisites
 
 - Docker and Docker Compose v2
-- The `gigaspaces/smart-cache-enterprise:17.3.0` image
+- The `gigaspaces/smart-cache-enterprise:18.0.1` image
 - Maven, to build the reactor's modules
 
 ## Topology
@@ -39,11 +39,32 @@ The gateway PU has no asymmetry between sites, so it's one shared `BillBuddyGate
 - `BillBuddyAccountFeeder` - a standalone client that writes users, merchants, and payments into a space.
 - `ReplicationFilter` - the filter implementation, attached only to US's space. `process()` discards any `User` write bound for EMEA unless `location == Continent.Europe`.
 
-  ![Eclipse view of the filter's process() method, from an earlier iteration of this exercise - the class and package names shown (HKReplicationFilter, com.c123.wangateway.imp.filter) predate the current lab and don't match ReplicationFilter/com.gigaspaces.wan.training.filter.impl, but the filtering logic is the same](Pictures/Picture1.png)
+  The core of `ReplicationFilter.process()`:
+
+  ```java
+  if (replicationTargetName.equals("gateway:EMEA")) {
+      if (replicationFilterEntry.getClassName().equals(User.class.getName())) {
+          Continent loc = (Continent) replicationFilterEntry.getFieldValue("location");
+          if (loc != Continent.Europe) {
+              replicationFilterEntry.discard();
+          }
+      }
+  }
+  ```
 
 - `BillBuddySpaceUS` - the space module carrying the filter, wired in via `<os-core:space-replication-filter>`.
 
-  ![Eclipse view of an earlier pu.xml showing the same space-replication-filter wiring this module still uses](Pictures/Picture2.png)
+  The wiring in `BillBuddySpaceUS/src/main/resources/META-INF/spring/pu.xml`:
+
+  ```xml
+  <bean id="filter" class="com.gigaspaces.wan.training.filter.impl.ReplicationFilter" />
+
+  <os-core:embedded-space id="space" space-name="wanSpaceUS" mirrored="false" gateway-targets="gatewayTargets">
+      <os-core:space-replication-filter>
+          <os-core:output-filter ref="filter" />
+      </os-core:space-replication-filter>
+  </os-core:embedded-space>
+  ```
 
 - `BillBuddySpaceEMEA` - the space module with no filter.
 - `BillBuddyGateway` - the WAN gateway module (delegator and sink), deployed once per site with `-p` overrides.
@@ -62,11 +83,7 @@ docker compose up -d
 docker compose logs -f us-deployer emea-deployer
 ```
 
-![GS-WEBUI Hosts view confirming both sites' grid is up](Pictures/Picture3.png)
-
-![GS-WEBUI Applications view after the US space and gateway PUs deploy](Pictures/Picture4.png)
-
-![GS-WEBUI Applications view after both sites' space and gateway PUs deploy](Pictures/Picture5.png)
+Wait until both deployers print "deployment complete" (`US deployment complete.` and `EMEA deployment complete.`).
 
 ```bash
 # 3. Feed US with a random mix of continents
@@ -79,12 +96,28 @@ EMEA should only have the Europe subset of the Users fed into US; every other ob
 
 ```bash
 docker run --rm --network wan-gateway-filter_wan-net --entrypoint /bin/bash \
-  gigaspaces/smart-cache-enterprise:17.3.0 -c \
+  gigaspaces/smart-cache-enterprise:18.0.1 -c \
   "/opt/gigaspaces/bin/gs.sh --server=emea-manager space query wanSpaceEMEA \
-   com.gigaspaces.training.billbuddy.model.User --max-results=50 --columns=userAccountId,location"
+   com.gigaspaces.training.billbuddy.model.User --max-results=50 --columns=userAccountId --columns=location"
 ```
 
-![GS-WEBUI query result from an earlier iteration of this exercise, showing only Europe users replicated to EMEA - the package name shown (com.c123.billbuddy.model.User) predates the current lab and doesn't match com.gigaspaces.training.billbuddy.model.User, but the result is the same filtering behavior](Pictures/Picture6.png)
+The feeder picks each User's continent at random, so the exact rows vary. In a verified run, 1 of US's 20 Users was in Europe, and that is the only User in EMEA:
+
+```
+userAccountId    location
+16               Europe
+
+SUMMARY
+Results:    1
+```
+
+Compare all types with `space info --type-stats` on both sides: Payments (499) and Merchants (16) match, while Users differ (20 in US, only the Europe ones in EMEA).
+
+```bash
+docker run --rm --network wan-gateway-filter_wan-net --entrypoint /bin/bash \
+  gigaspaces/smart-cache-enterprise:18.0.1 -c \
+  "/opt/gigaspaces/bin/gs.sh --server=emea-manager space info --type-stats wanSpaceEMEA"
+```
 
 - US manager REST V3 API / Swagger UI: http://localhost:19090/api/v3/swagger-ui/index.html
 - EMEA manager REST V3 API / Swagger UI: http://localhost:29090/api/v3/swagger-ui/index.html

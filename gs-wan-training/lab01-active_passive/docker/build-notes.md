@@ -4,7 +4,7 @@ Implementation rationale behind this lab's Docker setup. Not needed to run the l
 
 ## Why a flat network, not segmented
 
-US and EMEA containers only differ by IP naming convention (`172.28.1.x`/`172.28.2.x`) - there's no real network-level isolation between them. This is deliberate: XAP's `GS_NIC_ADDRESS` is JVM-wide, used to both bind and advertise every network export in a process, including the embedded gateway lookup service. A dual-homed gateway GSC needs to be reachable by both its own site's manager and the remote gateway, and a single address can't satisfy both if those sites are on separate, non-routed subnets. Flattening to one shared network removes that constraint entirely. See [lab02-active_active/docker/build-notes.md](../../lab02-active_active/docker/build-notes.md) for the fuller history of this decision.
+US and EMEA containers only differ by IP naming convention (`172.28.1.x`/`172.28.2.x`) - there's no real network-level isolation between them. This is deliberate: GigaSpaces' `GS_NIC_ADDRESS` is JVM-wide, used to both bind and advertise every network export in a process, including the embedded gateway lookup service. A dual-homed gateway GSC needs to be reachable by both its own site's manager and the remote gateway, and a single address can't satisfy both if those sites are on separate, non-routed subnets. Flattening to one shared network removes that constraint entirely. See [lab02-active_active/docker/build-notes.md](../../lab02-active_active/docker/build-notes.md) for the fuller history of this decision.
 
 ## Why 4 separate Maven modules instead of 2
 

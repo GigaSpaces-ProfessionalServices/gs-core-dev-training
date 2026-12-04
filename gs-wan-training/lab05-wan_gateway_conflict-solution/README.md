@@ -16,7 +16,7 @@ To make this deterministic rather than a timing race, the space and gateway PUs 
 ## Prerequisites
 
 - Docker and Docker Compose v2
-- The `gigaspaces/smart-cache-enterprise:17.3.0` image
+- The `gigaspaces/smart-cache-enterprise:18.0.1` image
 - Maven, to build the reactor's modules
 
 ## Topology
@@ -40,13 +40,35 @@ Six containers total, three per site: a manager, a space-GSC container running a
 - `BillBuddyAccountFeeder` - a standalone client that writes users, merchants, and payments into a space.
 - `ConflictResolution` - `UserConflictHandler`, which implements `onDataConflict()`.
 
-  ![Eclipse view of an earlier iteration of UserConflictHandler.java, from the paired exercise lab before onDataConflict() is filled in - the package shown (com.gigaspaces.training.wan.imp.conflict) predates this lab's current com.gigaspaces.wan.training.conflict.impl, but the conflict-handling approach is the same](Pictures/Picture1.png)
+  `onDataConflict()` aborts every conflict that comes from EMEA and overrides every conflict that comes from US:
+
+  ```java
+  if (sourceGatewayName.equals("EMEA")) {
+      conflict.abortAll();
+  }
+  if (sourceGatewayName.equals("US")) {
+      for (DataConflictOperation operation : conflict.getOperations()) {
+          if (operation.hasConflict()) {
+              // EntryNotInSpaceConflict, EntryAlreadyInSpaceConflict,
+              // EntryVersionConflict, EntryLockedUnderTransactionConflict
+              operation.override();
+          }
+      }
+  }
+  ```
 
 - `BillBuddySpace` - the space module, deployed once per site with `-p` overrides for the site-specific space name and gateway targets.
 - `BillBuddyGateway` - the WAN gateway module (delegator, sink, and the conflict resolver bean), deployed once per site with `-p` overrides.
 
-  ![Eclipse view of an earlier iteration of the EMEA gateway pu.xml, from the paired exercise lab before the conflict-resolver bean is filled in - shows the same <os-gateway:error-handling> wiring this module still uses](Pictures/Picture2.png)
-  ![Eclipse view of the same earlier pu.xml, further along](Pictures/Picture3.png)
+  The resolver is wired into the sink in `BillBuddyGateway/src/main/resources/META-INF/spring/pu.xml`, the same on both sites:
+
+  ```xml
+  <bean id="conflictResolver" class="com.gigaspaces.wan.training.conflict.impl.UserConflictHandler" />
+  ...
+      <os-gateway:error-handling conflict-resolver="conflictResolver" max-retries-on-tx-lock="5"
+                                  tx-lock-retry-interval="100" />
+  </os-gateway:sink>
+  ```
 
 All five live in this lab's own standalone Maven reactor. `BillBuddyModel` and `BillBuddyAccountFeeder` are duplicated here rather than shared with the other labs in this training set, matching how each one is independently self-contained.
 
@@ -64,7 +86,7 @@ docker compose up -d
 docker compose logs -f us-space-deployer emea-space-deployer
 ```
 
-![GS-WEBUI Hosts view confirming both sites' grid is up](Pictures/Picture4.png)
+Wait until both space deployers have finished (`docker compose ps -a` shows them `Exited (0)`).
 
 ```bash
 # 3. Feed both sites independently, with no gateway link yet
@@ -72,9 +94,7 @@ docker compose --profile feeder run --rm us-feeder
 docker compose --profile feeder run --rm emea-feeder
 ```
 
-![GS-WEBUI Applications view after the US space PU deploys](Pictures/Picture5.png)
-
-![GS-WEBUI Applications view after both sites' space PUs deploy](Pictures/Picture6.png)
+Each feeder writes its own random values, so the same `User` ids now have different data on the two sites (in a verified run, 17 of the 20 Users had a different `location`).
 
 ```bash
 # 4. Deploy the GATEWAY PUs - this is when the conflicts actually surface and resolve
@@ -89,17 +109,27 @@ Grep both gateways' logs for the resolution outcome. US should show `ABORT` for 
 docker compose logs us-gateway-gsc emea-gateway-gsc | grep -i resolution
 ```
 
-![US-side console log showing resolution=ABORT for every incoming EMEA-sourced conflict](Pictures/Picture7.png)
+Each conflict is logged as a WARNING. A US-side line (`us-gateway-gsc`):
 
-![EMEA-side console log showing resolution=OVERRIDE for every incoming US-sourced conflict](Pictures/Picture9.png)
+```
+Conflict resolution is: [WRITE (uid=522734939^44^2^0^0, entry=com.gigaspaces.training.billbuddy.model.User@7fb1f5b8) - entry is already in space [resolution=ABORT]] [sourceGatewayName=EMEA]
+```
 
-Every `User` record on both sides should now match US's original values.
+The matching EMEA-side line (`emea-gateway-gsc`):
+
+```
+Conflict resolution is: [WRITE (uid=522734939^44^2^0^0, entry=com.gigaspaces.training.billbuddy.model.User@6aa02d70) - entry is already in space [resolution=OVERRIDE]] [sourceGatewayName=US]
+```
+
+In a verified run each gateway logged 296 conflicts: all `ABORT` on US and all `OVERRIDE` on EMEA.
+
+Every `User` record on both sides should now match US's original values. Run the query against both managers (`--server=emea-manager ... wanSpaceEMEA` for EMEA) and compare the two lists: they should be identical.
 
 ```bash
 docker run --rm --network wan-gateway-conflict-resolution_wan-net --entrypoint /bin/bash \
-  gigaspaces/smart-cache-enterprise:17.3.0 -c \
+  gigaspaces/smart-cache-enterprise:18.0.1 -c \
   "/opt/gigaspaces/bin/gs.sh --server=us-manager space query wanSpaceUS \
-   com.gigaspaces.training.billbuddy.model.User --max-results=50 --columns=userAccountId,location"
+   com.gigaspaces.training.billbuddy.model.User --max-results=50 --columns=userAccountId --columns=location"
 ```
 
 - US manager REST V3 API / Swagger UI: http://localhost:19090/api/v3/swagger-ui/index.html

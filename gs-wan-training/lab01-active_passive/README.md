@@ -18,7 +18,7 @@ US is the active site: writes land there and replicate out to EMEA. EMEA is the 
 ## Prerequisites
 
 - Docker and Docker Compose v2
-- The `gigaspaces/smart-cache-enterprise:17.3.0` image
+- The `gigaspaces/smart-cache-enterprise:18.0.1` image
 - Maven, to build the reactor's modules
 
 ## Topology
@@ -67,58 +67,35 @@ docker compose --profile feeder run --rm us-feeder
 
 ```bash
 docker run --rm --network docker_wan-net --entrypoint /bin/bash \
-  gigaspaces/smart-cache-enterprise:17.3.0 -c \
+  gigaspaces/smart-cache-enterprise:18.0.1 -c \
   "/opt/gigaspaces/bin/gs.sh --server=emea-manager space query wanSpaceEMEA \
    com.gigaspaces.training.billbuddy.model.Payment --max-results=2000 --columns=paymentId"
 ```
 
-EMEA should show the same records US was fed. There is no reverse-direction feeder: EMEA has no delegator, so nothing ever replicates back to US.
+EMEA should show the same records US was fed: the query ends with `Results:    499`, the number of Payments the feeder wrote to US. There is no reverse-direction feeder: EMEA has no delegator, so nothing ever replicates back to US.
 
-### Visual verification: the Web Management Console's Compare view
+### Visual verification: SpaceDeck's Compare view
 
-Both managers also serve the GigaSpaces Web Management Console at their bare root URL (`--webui`, enabled alongside `--restv3` in `docker-compose.yaml`) -- a friendlier alternative to the CLI query above for the same check:
+Both managers also serve SpaceDeck, the GigaSpaces web UI, at their root URL (it is served by the REST V3 service, `--restv3` in `docker-compose.yaml`). It is a friendlier alternative to the CLI query above for the same check:
 
-1. Open http://localhost:19090/ (the US manager) in a browser. Go to Management > Spaces.
+1. Open http://localhost:19090/ (the US manager) in a browser and go to Management > Spaces. Each site is its own grid, so the US manager lists only `wanSpaceUS`.
 
-   ![Web Management Console Spaces Status view listing wanSpaceEMEA and wanSpaceUS, both Active](Pictures/Picture10.png)
+   ![SpaceDeck Spaces view on the US manager listing wanSpaceUS, Healthy, 4/4 partitions](Pictures/Picture10.png)
 
-2. Click `wanSpaceUS` to open its Space Types view.
+2. Click `wanSpaceUS` to open its Space Types view: 16 Merchant, 499 Payment, and 20 User objects.
 
-   ![wanSpaceUS Space Types view listing Merchant, Payment, and User](Pictures/Picture11.png)
+   ![wanSpaceUS Space Types view listing Merchant 16, Payment 499, and User 20](Pictures/Picture11.png)
 
-3. Open the Compare tab, toggle to Remote, and fill in the EMEA side: Space Name `wanSpaceEMEA`, Locator `emea-manager:4174`, Lookup Group can be left blank. Click Compare.
+3. Open the Compare tab, switch the Destination Space to Remote, and fill in the EMEA side: Space Name `wanSpaceEMEA`, Locator `emea-manager:4174`. Leave Lookup Group blank. Click Compare.
 
    ![Compare tab showing wanSpaceUS vs wanSpaceEMEA with a "Spaces match" banner and matching Merchant/Payment/User counts](Pictures/Picture12.png)
 
-Once EMEA has been fed the same records, the banner should read "Spaces match -- selected types are identical", with matching Payment/User/Merchant counts on both sides.
+The banner should read "Spaces match — selected types are identical", with the same Merchant/Payment/User counts on both sides.
 
 - US manager REST V3 API / Swagger UI: http://localhost:19090/api/v3/swagger-ui/index.html
 - EMEA manager REST V3 API / Swagger UI: http://localhost:29090/api/v3/swagger-ui/index.html
 
 These ports collide with `lab02-active_active`'s if both stacks run at the same time; bring up only one topology at a time, or remap ports in one of the two `docker-compose.yaml` files.
-
-## Screenshots from the original run
-
-This lab originally ran bare-metal, monitored through GigaSpaces' GS-UI and GS-WEBUI desktop/web consoles instead of the CLI and REST V3 Swagger UI the Docker version uses today. Those consoles are not part of the current setup, but the screenshots below are kept as a reference: they show the same topology and, in one case, the exact same data counts this lab still produces.
-
-Both sites' grid up and registered, viewed through GS-UI's Hosts tab:  
-![GS-UI Hosts view showing US and EMEA GSCs, GSMs, and LUSes](Pictures/Picture2.png)
-
-US deployed (`wan-space-US`, `wan-gateway-US`):  
-![GS-UI Deployed Processing Units view, US only](Pictures/Picture3.png)
-
-Both sites deployed (`wan-space-US`/`wan-gateway-US` and `wan-space-EMEA`/`wan-gateway-EMEA`):  
-![GS-UI Deployed Processing Units view, both sites](Pictures/Picture4.png)
-
-Data fed into US and browsed through GS-UI's Space Browser: 20 `User`, 16 `Merchant`, and 499 `Payment` objects, the same counts the Docker version above produces:  
-![GS-UI Space Browser showing 20 Users, 16 Merchants, 499 Payments in wanSpaceUS](Pictures/Picture5.png)
-
-The WAN gateway link between the two sites, viewed through GS-WEBUI's Gateways tab:  
-![GS-WEBUI Gateways graphical view, EMEA receiving from US](Pictures/Picture6.png)
-
-Outbound replication stats before and after re-feeding US: redo log goes from 0 to 50 as the new writes queue up for replication to EMEA.  
-![GS-WEBUI Gateways outbound stats, redo log at 0](Pictures/Picture7.png)
-![GS-WEBUI Gateways outbound stats, redo log at 50 after re-feeding](Pictures/Picture8.png)
 
 ## Tear down
 

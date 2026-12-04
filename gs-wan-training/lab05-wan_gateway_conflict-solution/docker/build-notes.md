@@ -10,7 +10,7 @@ Every other lab in this project uses one deployer service per site that deploys 
 
 ## `ConflictResolution`: a dropped unused dependency
 
-`ConflictResolution`'s declared dependency on `BillBuddyModel` in the original (pre-Docker) pom was genuinely unused - `UserConflictHandler` only touches XAP's own conflict-resolution classes, nothing from the model - so it was dropped during modernization.
+`ConflictResolution`'s declared dependency on `BillBuddyModel` in the original (pre-Docker) pom was genuinely unused - `UserConflictHandler` only touches GigaSpaces' own conflict-resolution classes, nothing from the model - so it was dropped during modernization.
 
 ## Why `BillBuddyGateway` needs an assembly, unlike the other labs' gateway modules
 

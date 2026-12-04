@@ -8,10 +8,13 @@
 #   ./feed.sh siteB [count]
 #
 # If this can't find the space (FinderException/CannotFindSpaceException), check
-# GS_OPTIONS_EXT for -Dcom.gs.smart-externalizable.enabled=false on the grid -
-# see the lab README's "Feeder connectivity" section for why that flag (a
-# leftover workaround from older XAP versions, not needed on 17.3.0) is the
-# likely cause if it's still set anywhere.
+# whether -Dcom.gs.smart-externalizable.enabled is set the same way on the grid
+# (GS_OPTIONS_EXT in settings.sh) and on the feeder's java command line at the
+# end of this script (it does not read GS_OPTIONS_EXT). It is a supported
+# GigaSpaces setting, but the server and its clients must agree on it: setting it
+# on the grid only (as the example this lab was originally built from did)
+# leaves the client unable to get a working proxy to a space it can see.
+# See build-notes.md, "Known gotcha".
 
 SCRIPTS_DIR="`dirname \"$0\"`"
 SCRIPTS_DIR="`( cd \"$SCRIPTS_DIR\" && pwd )`"

@@ -23,4 +23,4 @@ else
 fi
 
 $GS_HOME/bin/gs.sh --server=$HOST space query $SPACE_NAME WanEvent \
-  --max-results=2000 --columns=id,originSite
+  --max-results=2000 --columns=id --columns=originSite

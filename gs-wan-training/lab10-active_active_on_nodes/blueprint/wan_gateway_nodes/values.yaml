@@ -1,13 +1,13 @@
 gigaspaces:
-  version: 17.3.0
-  home: /home/ec2-user/gigaspaces-smart-cache-enterprise-17.3.0
+  version: 18.0.1
+  home: /home/ec2-user/gigaspaces-smart-cache-enterprise-18.0.1
   license: tryme
 
 java:
-  home: /usr/lib/jvm/jre-17
+  home: /usr/lib/jvm/jre-25
   # Compiler source/target for the generated Maven project - keep in sync with
   # the actual JDK at java.home above.
-  version: 17
+  version: 25
 
 # Every one of these ports/hosts/names is a value that used to have to be kept in
 # sync by hand across startGrid-*.sh and deploy-*.sh (and between the two nodes'

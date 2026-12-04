@@ -15,7 +15,7 @@ Both sites deploy with their gateway (delegator + sink) fully connected to each 
 ## Prerequisites
 
 - Docker and Docker Compose v2
-- The `gigaspaces/smart-cache-enterprise:17.3.0` image
+- The `gigaspaces/smart-cache-enterprise:18.0.1` image
 - Maven, to build the reactor's modules
 
 ## Topology
@@ -76,7 +76,7 @@ Check `wanSpaceEMEA`'s per-type counts after each feed step:
 
 ```bash
 docker run --rm --network wan-modify-target_wan-net --entrypoint /bin/bash \
-  gigaspaces/smart-cache-enterprise:17.3.0 -c \
+  gigaspaces/smart-cache-enterprise:18.0.1 -c \
   "/opt/gigaspaces/bin/gs.sh --server=emea-manager space info --type-stats wanSpaceEMEA"
 ```
 

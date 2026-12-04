@@ -1,7 +1,7 @@
 # Runs the already-built uber jar (target/BillBuddyAccountFeeder-jar-with-dependencies.jar).
 # Build the jar on the host first: mvn -pl BillBuddyAccountFeeder -am install
 # Then: docker compose build us-feeder
-FROM eclipse-temurin:17-jre
+FROM eclipse-temurin:25-jre
 
 WORKDIR /app
 COPY target/BillBuddyAccountFeeder-jar-with-dependencies.jar app.jar
