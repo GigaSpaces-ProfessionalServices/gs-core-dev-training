@@ -14,7 +14,7 @@ This means the gateway PU stays one shared `PropertyPlaceholderConfigurer` modul
 
 ## `AdminBootStrap`: a one-shot client, not a Processing Unit
 
-`AdminBootStrap` has no `sla.xml` and isn't deployed to a GSC - it's a normal reactor module built the same way as `BillBuddyAccountFeeder` (a self-contained uber jar in a plain `eclipse-temurin:17-jre` container).
+`AdminBootStrap` has no `sla.xml` and isn't deployed to a GSC - it's a normal reactor module built the same way as `BillBuddyAccountFeeder` (a self-contained uber jar in a plain `eclipse-temurin:25-jre` container).
 
 `AdminBootstrapInitiator.java` waits internally for the US gateway's sink to see EMEA, then triggers the bootstrap and exits. It reads its manager locator from the `LOCATORS` environment variable, the same convention as the feeder's `LOCATORS`/`SPACE_NAME`.
 
