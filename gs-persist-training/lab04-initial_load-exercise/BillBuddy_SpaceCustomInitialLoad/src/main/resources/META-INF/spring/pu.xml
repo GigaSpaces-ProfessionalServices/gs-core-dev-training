@@ -59,9 +59,8 @@
           class="org.openspaces.persistency.hibernate.DefaultHibernateSpaceDataSourceFactoryBean">
         <property name="sessionFactory" ref="sessionFactory"/>
         <!--  TODO -->
-        <!--  Define the new property :  <property name=” augmentInitialLoadEntries”  set it to false. -->
         <!--  Add new property initialLoadQueryScanningBasePackages that enables scanning of packages that enable
-              custom initial loading. Fill in the list with one entry “com.c123.billbuddy.model” in order to scan the
+              custom initial loading. Fill in the list with one entry "com.c123.billbuddy.model" in order to scan the
               change you have made to payments. -->
 
     </bean>

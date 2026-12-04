@@ -1,4 +1,4 @@
-# xap-persist-training - lab04-initial_load-exercise
+# gs-persist-training - lab04-initial_load-exercise
 
 ## Lab Goals
 
@@ -17,7 +17,9 @@ the space based on a custom load query.
 
 ## 1. Lab setup
 
-Make sure you restart gs-agent and gs-ui (or at least undeploy all Processing Units using gs-ui)
+Make sure you restart gs-agent (or at least undeploy all Processing Units). You can check what is deployed, and undeploy it,
+in SpaceDeck at http://localhost:9090 (**Processing Units** page, **⋮** menu → **Undeploy**) or with
+`./gs.sh pu list` and `./gs.sh pu undeploy <name>`.
 
 1. Open %GS_TRAINING_HOME%/lab04-initial_load-exercise project with IntelliJ (open pom.xml)
 2. Run `mvn install`
@@ -63,20 +65,25 @@ Make sure you restart gs-agent and gs-ui (or at least undeploy all Processing Un
 
    1. Run `mvn package` so your fixes are packaged into the space PU jar.
    2. Make sure the PostgreSQL container is up and running: `docker compose up -d` (see [docker-compose.yaml](docker-compose.yaml)). If you don't already have it populated, refer to Lab 3 (the mirror service lab) to seed it first.
+
+      **Note:** Lab 3 and this lab use the same container name, `billbuddy-postgres`, and each lab's `docker-compose.yaml`
+      keeps its data in its own `postgres_data` directory. If the Lab 3 container is still running, keep using it (that's where the
+      Lab 3 data is) and skip `docker compose up -d` here; otherwise it fails with a container name conflict.
    3. Run gs-agent (`./gs.sh host run-agent --auto --gsc=4`).
-   4. Run gs-ui.
+   4. (Optional) Open SpaceDeck at http://localhost:9090.
    5. Deploy BillBuddy_Space to the service grid (`./gs.sh pu deploy BillBuddy-Space <path-to-this-directory>/BillBuddy_Space/target/BillBuddy_Space.jar`).
-   6. Check that the space loaded Users, Merchants, Payments, and Processing Fees. You can verify this
-      via the CLI with `./gs.sh space info --type-stats BillBuddy-Space`, which lists the object count
-      per data type:
-
-      ```
-      ./gs.sh space info --type-stats BillBuddy-Space
-      ```
-
-      **Note:** This lab is based on the completion and execution of Lab 3.
+   6. Check that the space loaded Users, Merchants, Payments, and Processing Fees. In SpaceDeck, go to **Spaces** →
+      `BillBuddy-space`; the **Space Types** tab lists the object count per type:
 
       ![snapshot](Pictures/Picture1.png)
+
+      **Note:** This lab is based on the completion and execution of Lab 3; your counts depend on how long the Lab 3 feeders ran.
+
+      Or use the CLI. The `space` commands take the space name `BillBuddy-space`, not the processing unit name `BillBuddy-Space`:
+
+      ```
+      ./gs.sh space info --type-stats BillBuddy-space
+      ```
 
    7. Execute a SQL statement and count that all objects have been loaded into the space:
 
@@ -94,9 +101,17 @@ Make sure you restart gs-agent and gs-ui (or at least undeploy all Processing Un
 
       **Note:** table/column names are double-quoted (`"User"`, not `user`) because `hibernate.globally_quoted_identifiers=true` is set. See the "Known Gotchas" section at the bottom of this README.
 
-      ![snapshot](Pictures/Picture2.png)
+      The counts should match the space, for example:
 
-   8. Stop gs-agent and gs-ui.
+      ```
+      jbillbuddy=# select count(*) from "User";
+       count
+      -------
+          20
+      (1 row)
+      ```
+
+   8. Undeploy BillBuddy-Space (`./gs.sh pu undeploy BillBuddy-Space`, or in SpaceDeck), or stop gs-agent.
 
 ## 3. Implement Custom Initial Load Queries
 
@@ -117,34 +132,36 @@ Make sure you restart gs-agent and gs-ui (or at least undeploy all Processing Un
 ## 4. Test Initial Load
 
 1. Make sure the PostgreSQL container is up and running (`docker compose up -d`).
-2. Run gs-agent (restart if one is already running).
-3. Run gs-ui (restart if one is already running).
+2. Run gs-agent (restart if one is already running), or make sure BillBuddy-Space from Section 2 is undeployed.
+3. (Optional) Open SpaceDeck at http://localhost:9090.
 4. Deploy BillBuddy_SpaceCustomInitialLoad to the service grid:
 
    ```
    ./gs.sh pu deploy BillBuddy_SpaceCustomInitialLoad <path-to-this-directory>/BillBuddy_SpaceCustomInitialLoad/target/BillBuddy_SpaceCustomInitialLoad.jar
    ```
-5. Check that the space loaded Users, Merchants, Payments, and Processing Fees. As in Section 2, you can
-   verify this via the CLI with `./gs.sh space info --type-stats BillBuddy-Space`.
+5. Check that the space loaded Users, Merchants, Payments, and Processing Fees. As in Section 2, use the
+   SpaceDeck **Space Types** tab (only the payments greater than 50 are loaded), or the CLI with
+   `./gs.sh space info --type-stats BillBuddy-space`.
 
    ![snapshot](Pictures/Picture3.png)
 6. Run a Payment query on the space to make sure only partial payments were loaded (only those greater
    than 50). Via the CLI:
 
    ```
-   ./gs.sh space query --filter="paymentAmount > 50" --max-results=10 BillBuddy-Space com.c123.billbuddy.model.Payment
+   ./gs.sh space query --filter="paymentAmount>50" --max-results=10 BillBuddy-space com.c123.billbuddy.model.Payment
    ```
 
-   All returned rows should have `paymentAmount` greater than 50; querying with `--filter="paymentAmount <= 50"`
-   should return no results.
+   All returned rows should have `paymentAmount` greater than 50; querying with `--filter="paymentAmount<=50"`
+   should return no results. Don't put spaces in the filter: `gs.sh` splits `"paymentAmount > 50"` into separate
+   arguments and fails with `Unmatched arguments`. You can also run `SELECT * FROM Payment` in SpaceDeck's **Data Query** page.
 7. Check that the payments are routed between the 2 partitions. Get the instance IDs with
-   `./gs.sh space list-instances BillBuddy-Space`, then check the `Payment` count on each partition's
-   primary instance (e.g. `BillBuddy-Space~1_1` and `BillBuddy-Space~2_1`):
+   `./gs.sh space list-instances BillBuddy-space`, then check the `Payment` count on each partition's
+   primary instance (e.g. `BillBuddy-space~1_1` and `BillBuddy-space~2_1`):
 
    ```
-   ./gs.sh space list-instances BillBuddy-Space
-   ./gs.sh space info-instance --type-stats BillBuddy-Space~1_1
-   ./gs.sh space info-instance --type-stats BillBuddy-Space~2_1
+   ./gs.sh space list-instances BillBuddy-space
+   ./gs.sh space info-instance --type-stats BillBuddy-space~1_1
+   ./gs.sh space info-instance --type-stats BillBuddy-space~2_1
    ```
 
    Both instances should show a non-zero `Payment` count.
@@ -160,7 +177,7 @@ Make sure you restart gs-agent and gs-ui (or at least undeploy all Processing Un
    4. Check out how many records were left out.
    5. Make sure you see the results.
 
-## 5. Known Gotchas (XAP 17.3.0 / Spring 7.0.8 / Hibernate 7.1.0.Final)
+## 5. Known Gotchas (GigaSpaces 18.0.1 / Spring 7.0.10 / Hibernate 7.1.0.Final)
 
 This lab was upgraded to modern dependency versions and switched from MySQL to PostgreSQL (see the
 mirror lab, Lab 3, for the Docker/PostgreSQL setup this lab's data comes from). That surfaced the same
