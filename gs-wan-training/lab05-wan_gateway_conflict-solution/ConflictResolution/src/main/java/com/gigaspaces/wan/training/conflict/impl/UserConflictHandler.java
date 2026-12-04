@@ -12,7 +12,7 @@ public class UserConflictHandler extends com.gigaspaces.cluster.replication.gate
 	@Override
 	public void onDataConflict(String sourceGatewayName, DataConflict conflict) {
 				
-		// If we get conflict and HK is the source then we disregard those changes
+		// If we get a conflict and EMEA is the source, we disregard those changes
 		if (sourceGatewayName.equals("EMEA")) {
 			conflict.abortAll();
 		}

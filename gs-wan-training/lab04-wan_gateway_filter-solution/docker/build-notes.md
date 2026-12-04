@@ -12,6 +12,6 @@ Since each module is deployed exactly once (never twice with different overrides
 
 ## `ReplicationFilter`: a plain module bundled only into `BillBuddySpaceUS`
 
-`ReplicationFilter` is a normal Maven module - it depends on `BillBuddyModel` and compiles against XAP's replication filter interface, supplied transitively through `xap-openspaces`, so no extra dependency declaration is needed. It has no `pu.xml`/`sla.xml` of its own and is never deployed standalone - it's only ever bundled into `BillBuddySpaceUS`.
+`ReplicationFilter` is a normal Maven module - it depends on `BillBuddyModel` and compiles against GigaSpaces' replication filter interface, supplied transitively through `xap-openspaces`, so no extra dependency declaration is needed. It has no `pu.xml`/`sla.xml` of its own and is never deployed standalone - it's only ever bundled into `BillBuddySpaceUS`.
 
 `BillBuddySpaceUS`'s assembly bundles both `BillBuddyModel` and `ReplicationFilter` into `lib/`. `BillBuddySpaceEMEA`'s bundles only `BillBuddyModel`, since it has no filter to include.

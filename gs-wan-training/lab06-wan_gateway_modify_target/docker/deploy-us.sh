@@ -1,6 +1,17 @@
 #!/usr/bin/env bash
 set -e
 
+# Feeders depend_on this one-shot deployer, so "docker compose run <feeder>"
+# (and any later "docker compose up") starts it again. Skip PUs that are
+# already deployed instead of failing with "Locked#423".
+already_deployed() {
+  if /opt/gigaspaces/bin/gs.sh --server="$1" pu info "$2" > /dev/null 2>&1; then
+    echo "$2 is already deployed - skipping."
+    return 0
+  fi
+  return 1
+}
+
 # Guard against a real bug hit while validating an earlier lab in this set: if
 # target/ was cleaned and docker compose started before a rebuild, Docker
 # silently auto-creates the missing bind-mount source as an empty root-owned
@@ -24,14 +35,14 @@ until curl -sf http://us-manager:9090/api/v3/info > /dev/null 2>&1; do
 done
 
 echo "Deploying US space (BillBuddySpace.jar, no gateway targets configured yet)..."
-/opt/gigaspaces/bin/gs.sh --server=us-manager service deploy \
+already_deployed us-manager US-space || /opt/gigaspaces/bin/gs.sh --server=us-manager service deploy \
   --zones=US-space \
   -p localSpaceName=wanSpaceUS \
   -p localGatewayName=US \
   US-space /deploy/BillBuddySpace.jar
 
 echo "Deploying US gateway (BillBuddyGateway.jar, delegator+sink connected to EMEA)..."
-/opt/gigaspaces/bin/gs.sh --server=us-manager service deploy \
+already_deployed us-manager US-gateway || /opt/gigaspaces/bin/gs.sh --server=us-manager service deploy \
   --zones=US-gateway \
   -p localGatewayName=US \
   -p remoteGatewayName=EMEA \

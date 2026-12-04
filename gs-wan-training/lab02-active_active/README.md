@@ -16,7 +16,7 @@ Both US and EMEA are peers: each has its own gateway delegator and sink, so writ
 ## Prerequisites
 
 - Docker and Docker Compose v2
-- The `gigaspaces/smart-cache-enterprise:17.3.0` image
+- The `gigaspaces/smart-cache-enterprise:18.0.1` image
 - Maven, to build the reactor's modules
 
 ## Topology
@@ -63,12 +63,18 @@ docker compose --profile feeder run --rm emea-feeder   # or the reverse directio
 
 ```bash
 docker run --rm --network docker_wan-net --entrypoint /bin/bash \
-  gigaspaces/smart-cache-enterprise:17.3.0 -c \
+  gigaspaces/smart-cache-enterprise:18.0.1 -c \
   "/opt/gigaspaces/bin/gs.sh --server=us-manager space query wanSpaceUS \
    com.gigaspaces.training.billbuddy.model.Payment --max-results=2000 --columns=paymentId"
 ```
 
-Both sides should converge to the same record counts regardless of which site was fed. Unlike `lab01-active_passive`, there is both a `us-feeder` and an `emea-feeder`: replication works in both directions.
+Both sides should converge to the same record counts regardless of which site was fed. Each feeder run writes about 500 Payments (plus the same 20 Users and 16 Merchants), so after feeding both sites each space holds the combined Payments: in a verified run, 499 from US plus 500 from EMEA gave `Results:    999` on both sides. Run the query against `--server=emea-manager ... wanSpaceEMEA` to check the other side, or compare all types at once with `space info --type-stats`:
+
+```bash
+docker run --rm --network docker_wan-net --entrypoint /bin/bash \
+  gigaspaces/smart-cache-enterprise:18.0.1 -c \
+  "/opt/gigaspaces/bin/gs.sh --server=emea-manager space info --type-stats wanSpaceEMEA"
+``` Unlike `lab01-active_passive`, there is both a `us-feeder` and an `emea-feeder`: replication works in both directions.
 
 - US manager REST V3 API / Swagger UI: http://localhost:19090/api/v3/swagger-ui/index.html
 - EMEA manager REST V3 API / Swagger UI: http://localhost:29090/api/v3/swagger-ui/index.html

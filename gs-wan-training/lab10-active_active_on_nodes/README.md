@@ -39,7 +39,7 @@ nothing here requires EC2 specifically.
    Keeps this close to the "two hosts with connectivity" setup that
    `wangateway_examples-main/twohost_example` (the original physical-host
    reference for this lab) assumes, without needing cross-region routing.
-2. **Firewall rules**: let the two machines reach each other freely - XAP's
+2. **Firewall rules**: let the two machines reach each other freely - GigaSpaces'
    GSCs/GSA/gateway agents use a range of dynamic LRMI ports beyond just the
    ones this lab pins explicitly, so allowing full node-to-node traffic is
    simpler than enumerating a fixed port list. Keep both machines closed to
@@ -101,7 +101,7 @@ Either way, this is the only place any of this gets typed in.
 
 ## 2. Install GigaSpaces on both servers
 
-Download the GigaSpaces XAP distribution matching `gigaspaces.version` and
+Download the GigaSpaces distribution matching `gigaspaces.version` and
 unzip it on each server, at the exact path set in `gigaspaces.home`. This is a
 normal install on a real machine, no different from setting up GigaSpaces on
 any server you manage yourself - it just needs to happen before you ship the

@@ -5,6 +5,7 @@ This repository contains the labs for GigaSpaces training:
 - [`gs-core-dev-training`](gs-core-dev-training) - Core Developer Training. See [gs-core-dev-training/README.md](gs-core-dev-training/README.md) for prerequisites and development IDE (Maven / IntelliJ) setup.
 - [`gs-admin-training`](gs-admin-training) - Admin Training. For more information see the [course syllabus](https://docs.google.com/spreadsheets/d/10Svq6s90eDw-Ger8TJogyVWLy0FcdfSF3EgtilCd2XY/edit#gid=0).
 - [`gs-persist-training`](gs-persist-training) - Persistence Training (formerly the `xap-persist-training` repository). See [gs-persist-training/README.md](gs-persist-training/README.md) for prerequisites (including Docker) and setup.
+- [`gs-wan-training`](gs-wan-training) - WAN Gateway Training. See [gs-wan-training/README.md](gs-wan-training/README.md) for prerequisites (Docker) and how the labs run.
 
 ## Getting the labs
 
@@ -66,3 +67,15 @@ Or download the zip from this repository and extract it, preferably to your home
 | 06 | Custom Persistency | Custom `SpaceSynchronizationEndpoint` and `ManagedEntriesSpaceDataSource` with plain JDBC DAOs (no Hibernate), PostgreSQL (Docker), initial load | [lab06-custom_persistence-exercise](gs-persist-training/lab06-custom_persistence-exercise)<br>[lab06-custom_persistence-solution](gs-persist-training/lab06-custom_persistence-solution) |
 | 07 | Schema Evolution | Run v1 and v2 services side by side: `SpaceTypeSchemaAdapter`, Kafka (Docker) as a buffer before MongoDB, temporary and final mirrors, load v1 data into v2 | [lab07-schema_evolution](gs-persist-training/lab07-schema_evolution) |
 | 08 | Redolog explored using SQLite | SQLite-backed redo log of a space whose mirror is never deployed, flush the redo log to disk with a `DistributedTask`, inspect it in SQLite, replay it into an empty space | [lab08-redolog](gs-persist-training/lab08-redolog) |
+
+## WAN Training labs
+
+| Lab | Topic | Features | Directories |
+|-----|-------|----------|-------------|
+| 01 | Active-Passive Replication | One-directional WAN replication from US to EMEA (delegator only on US, sink only on EMEA), two grids in Docker, SpaceDeck Compare view | [lab01-active_passive](gs-wan-training/lab01-active_passive) |
+| 02 | Active-Active Replication | Bidirectional WAN replication, one space module and one gateway module deployed per site with `-p` overrides | [lab02-active_active](gs-wan-training/lab02-active_active) |
+| 03 | WAN Bootstrap | `requires-bootstrap` blocks replication to a new site until the Admin API (`bootstrapFromGatewayAndWait`) copies the existing data over | [lab03-wan_bootstrap-exercise](gs-wan-training/lab03-wan_bootstrap-exercise)<br>[lab03-wan_bootstrap-solution](gs-wan-training/lab03-wan_bootstrap-solution) |
+| 04 | Replication Filter | `IReplicationFilter` on the US space: only Europe users replicate to EMEA, other types replicate in full | [lab04-wan_gateway_filter-exercise](gs-wan-training/lab04-wan_gateway_filter-exercise)<br>[lab04-wan_gateway_filter-solution](gs-wan-training/lab04-wan_gateway_filter-solution) |
+| 05 | Conflict Resolution | Custom `ConflictResolver` on the gateway sink: conflicts from EMEA are aborted, conflicts from US override | [lab05-wan_gateway_conflict-exercise](gs-wan-training/lab05-wan_gateway_conflict-exercise)<br>[lab05-wan_gateway_conflict-solution](gs-wan-training/lab05-wan_gateway_conflict-solution) |
+| 06 | Modify Gateway Targets | Add and remove a gateway target at runtime with the Admin API, gateway beans in Spring `@Configuration` classes | [lab06-wan_gateway_modify_target](gs-wan-training/lab06-wan_gateway_modify_target) |
+| 10 | Active-Active on Real Nodes | Active-active topology on two real hosts (e.g. AWS EC2) without Docker, both nodes' scripts generated from one `values.yaml` with `gs.sh blueprint generate`, `SpaceDocument` | [lab10-active_active_on_nodes](gs-wan-training/lab10-active_active_on_nodes) |

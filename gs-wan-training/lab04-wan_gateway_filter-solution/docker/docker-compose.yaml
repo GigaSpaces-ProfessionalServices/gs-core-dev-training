@@ -16,7 +16,7 @@
 
 name: wan-gateway-filter
 
-x-gs-image: &gs-image gigaspaces/smart-cache-enterprise:${GS_VERSION:-17.3.0}
+x-gs-image: &gs-image gigaspaces/smart-cache-enterprise:${GS_VERSION:-18.0.1}
 
 services:
 

@@ -10,7 +10,7 @@
 # artifact. The deploy scripts also fail loudly with an explicit check for
 # this (see deploy-us.sh/deploy-emea.sh).
 
-x-gs-image: &gs-image gigaspaces/smart-cache-enterprise:${GS_VERSION:-17.3.0}
+x-gs-image: &gs-image gigaspaces/smart-cache-enterprise:${GS_VERSION:-18.0.1}
 
 services:
 
