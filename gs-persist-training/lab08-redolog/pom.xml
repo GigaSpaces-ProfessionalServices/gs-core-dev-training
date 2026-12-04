@@ -25,10 +25,10 @@
 
 
     <properties>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
+        <maven.compiler.source>25</maven.compiler.source>
+        <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <gs.version>17.3.0</gs.version>
+        <gs.version>18.0.1</gs.version>
         <slf4j.version>2.0.11</slf4j.version>
     </properties>
 
@@ -36,19 +36,6 @@
         <dependency>
             <groupId>org.gigaspaces</groupId>
             <artifactId>xap-openspaces</artifactId>
-            <version>${gs.version}</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.gigaspaces</groupId>
-            <artifactId>xap-admin</artifactId>
-            <version>${gs.version}</version>
-            <scope>compile</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>org.openspaces</groupId>
-            <artifactId>xap-zookeeper</artifactId>
             <version>${gs.version}</version>
             <scope>compile</scope>
         </dependency>

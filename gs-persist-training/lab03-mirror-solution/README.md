@@ -1,4 +1,4 @@
-# xap-persist-training - lab03-mirror-solution
+# gs-persist-training - lab03-mirror-solution
 
 ## Lab Goals
 
@@ -10,7 +10,9 @@ This lab includes 1 solution in which we will perform the tasks required to impl
 Use the slides from the lesson as a reference.
 
 ## 1. Lab setup
-Make sure you restart gs-agent and gs-ui (or at least undeploy all Processing Units using gs-ui)
+Make sure you restart gs-agent (or at least undeploy all Processing Units). You can check what is deployed, and undeploy it,
+in SpaceDeck at http://localhost:9090 (**Processing Units** page, **⋮** menu → **Undeploy**) or with
+`./gs.sh pu list` and `./gs.sh pu undeploy <name>`.
 
 1. Open %GS_TRAINING_HOME%/lab03-mirror-solution project with IntelliJ (open pom.xml)
 2. Run mvn install
@@ -98,7 +100,7 @@ Note that going that route means reverting `BillBuddyPersistency`'s driver/diale
       1. Fill in the package to be scanned where your persistent POJOs are located (Search the POJOs in the model that were annotated with @Entity and write their full name in the SessionFactory bean).
 
          `<property name="packagesToScan" value="com.c123.billbuddy.model" />`
-      2. Hint: 4 classes only for this demo (but all in same package). Specify the mirror to recognize the mirror space (This step is already implemented)
+      2. Hint: 5 classes only for this demo (but all in same package). Specify the mirror to recognize the mirror space (This step is already implemented)
       3. Complete the os-core:mirroros-core:source-space
       4. Use slides from the lesson as a reference.
 
@@ -112,9 +114,16 @@ Basically you should be able to answer the following questions prior to configur
 1. What space am I mirroring? **Answer:** BillBuddy-space
 2. Which POJOs am I to persist? **Answer:** In this lab we will persist: User, Merchant, Payment, ProcessingFee and Contract. Package Name: com.c123.billbuddy.model
 3. What is the database (in most cases) that I am persisting to? **Answer:** we will use PostgreSQL DB (via Docker) for demo purposes.
-4. What are the DB user name, DB password, JDBC URL and JDBC Driver? **Answer:**
+4. What are the DB user name, DB password, JDBC URL and JDBC Driver? **Answer** (BillBuddyPersistency `pu.xml`):
 
-   ![snapshot](Pictures/Picture1.png)
+   ```
+   <bean id="dataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
+       <property name="driverClassName" value="org.postgresql.Driver"/>
+       <property name="url" value="jdbc:postgresql://localhost:5432/jbillbuddy"/>
+       <property name="username" value="jbillbuddy"/>
+       <property name="password" value="Giga1234$"/>
+   </bean>
+   ```
 
 ## 5. Deploy the BillBuddy_Space and mirror service
 
@@ -130,7 +139,7 @@ no IntelliJ required). `$GS_HOME` is wherever you extracted the GigaSpaces distr
 
    Wait for the log to show the LUS, GSM, and all 5 GSCs started successfully before continuing.
 
-2. (Optional) Run gs-ui to watch the deployment visually. Not required for the CLI flow below.
+2. (Optional) Open SpaceDeck at http://localhost:9090 to watch the deployment visually. Not required for the CLI flow below.
 
 3. Make sure PostgreSQL is running (see Section 2 above: `docker compose up -d`), then build the reactor:
 
@@ -174,7 +183,11 @@ no IntelliJ required). `$GS_HOME` is wherever you extracted the GigaSpaces distr
    Processing Unit [BillBuddyPersistency] was successfully deployed
    ```
 
-6. Validate the mirror service deployed using `gs.sh pu list`:
+6. Validate the mirror service deployed. In SpaceDeck, go to **Processing Units**: BillBuddyPersistency is listed with type mirror.
+
+   ![snapshot](Pictures/Picture2.png)
+
+   Or use `gs.sh pu list`:
 
    ```
    ./gs.sh pu list
@@ -187,8 +200,13 @@ no IntelliJ required). `$GS_HOME` is wherever you extracted the GigaSpaces distr
    ```
 
 7. Check the GSC log and validate successful deployment. Search for a "Channel established"
-   message on the `BillBuddyPersistency` instance for *both* primary space instances (grep the GSC log
-   under `$GS_HOME/logs`, or use gs-ui):
+   message on the `BillBuddyPersistency` instance for *both* primary space instances.
+   In SpaceDeck, click **BillBuddyPersistency**, open the **⋮** menu of the BillBuddyPersistency~1 instance, select **View Log**
+   and type `Channel established` in the search box:
+
+   ![snapshot](Pictures/Picture3.png)
+
+   Or grep the GSC logs under `$GS_HOME/logs`:
 
    ```
    BillBuddyPersistency INFO [com.gigaspaces.replication.channel.in.BillBuddy-space1.primary-backup-reliable-async-mirror-1.mirror-service] - Channel established [...]
@@ -201,7 +219,7 @@ no IntelliJ required). `$GS_HOME` is wherever you extracted the GigaSpaces distr
 
    ```
    cd BillBuddyAccountFeeder
-   java -Dcom.gs.jini_lus.locators=localhost:4174 -Dcom.gs.jini_lus.groups=xap-17.3.0 \
+   java -Dcom.gs.jini_lus.locators=localhost:4174 -Dcom.gs.jini_lus.groups=xap-18.0.1 \
      -cp "target/BillBuddyAccountFeeder:target/BillBuddyAccountFeeder/lib/*:$(find $GS_HOME/lib/required $GS_HOME/lib/platform -iname '*.jar' | tr '\n' ':')" \
      com.c123.billbuddy.client.AccountFeeder
    ```
@@ -214,7 +232,7 @@ no IntelliJ required). `$GS_HOME` is wherever you extracted the GigaSpaces distr
 
    ```
    cd BillBuddyPaymentFeeder
-   java -Dcom.gs.jini_lus.locators=localhost:4174 -Dcom.gs.jini_lus.groups=xap-17.3.0 \
+   java -Dcom.gs.jini_lus.locators=localhost:4174 -Dcom.gs.jini_lus.groups=xap-18.0.1 \
      -cp "target/BillBuddyPaymentFeeder:target/BillBuddyPaymentFeeder/lib/*:$(find $GS_HOME/lib/required $GS_HOME/lib/platform -iname '*.jar' | tr '\n' ':')" \
      org.openspaces.pu.container.integrated.IntegratedProcessingUnitContainer
    ```
@@ -249,24 +267,28 @@ no IntelliJ required). `$GS_HOME` is wherever you extracted the GigaSpaces distr
 
     Note table/column names are double-quoted (`"User"`, not `User`). See the Known Gotchas section below.
 
-2. Monitoring the Mirror service: use gs-ui's Processing Unit statistics view to watch the
-   mirror's total operation count climb as the feeders run. Via the CLI, use
-   `./gs.sh space info-instance --replication-stats <instance ID>` against each `BillBuddy-Space` primary
-   instance (the primaries are what own the replication channel to the mirror; see the "Channel
+2. Monitoring the Mirror service: in SpaceDeck, go to **Spaces** → `BillBuddy-space` → **Instances** and click the
+   Instance ID of a PRIMARY instance. The **Replication Statistics** panel has one section per channel; scroll down to
+   `mirror-service_container:mirror-service` and watch *Total number of replicated packets* climb as the feeders run:
+
+   ![snapshot](Pictures/Picture4.png)
+
+   Via the CLI, use `./gs.sh space info-instance --replication-stats <instance ID>` against each `BillBuddy-space` primary
+   instance. Note that the `space` commands take the space name `BillBuddy-space`, not the processing unit name `BillBuddy-Space` (the primaries are what own the replication channel to the mirror; see the "Channel
    established" log line from Section 5, step 7) to watch the mirror replication activity climb while the
    feeders are running:
 
    ```
-   ./gs.sh space list-instances BillBuddy-Space
-   ./gs.sh space info-instance --replication-stats BillBuddy-Space~1_1
-   ./gs.sh space info-instance --replication-stats BillBuddy-Space~2_1
+   ./gs.sh space list-instances BillBuddy-space
+   ./gs.sh space info-instance --replication-stats BillBuddy-space~1_1
+   ./gs.sh space info-instance --replication-stats BillBuddy-space~2_1
    ```
 
 3. Compare the number of mirror total operations against the overall number of POJOs you have.
    Count only POJOs you persist.
    Can you explain why there are many more mirror operations than POJOs?
 
-## 8. Known Gotchas (XAP 17.3.0 / Spring 7.0.8 / Hibernate 7.1.0.Final)
+## 8. Known Gotchas (GigaSpaces 18.0.1 / Spring 7.0.10 / Hibernate 7.1.0.Final)
 
 This lab was upgraded to modern dependency versions, which surfaced a few non-obvious runtime issues
 not caught by `mvn install`; worth knowing if you hit similar failures deploying `BillBuddyPersistency`:

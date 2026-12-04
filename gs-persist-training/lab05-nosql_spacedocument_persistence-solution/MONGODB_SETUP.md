@@ -3,7 +3,7 @@
 This lab's main [README](README.md) uses a Dockerized MongoDB instance. If you prefer to install MongoDB
 natively instead, follow the instructions below.
 
-**2.1** Shutdown/kill all XAP and MongoDB processes. <br />
+**2.1** Shutdown/kill all GigaSpaces and MongoDB processes. <br />
 **2.2** [Download MongoDB Community Edition](https://www.mongodb.com/download-center/community)
 
 **2.3** [Download MongoDB Shell](https://www.mongodb.com/try/download/shell)

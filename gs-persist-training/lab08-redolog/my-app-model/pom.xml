@@ -15,9 +15,9 @@
 
     <dependencies>
         <dependency>
-            <groupId>org.gigaspaces</groupId>
-            <artifactId>xap-hibernate-spring</artifactId>
-            <version>${gs.version}</version>
+            <groupId>jakarta.persistence</groupId>
+            <artifactId>jakarta.persistence-api</artifactId>
+            <version>3.2.0</version>
         </dependency>
     </dependencies>
 </project>
