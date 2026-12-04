@@ -15,7 +15,7 @@ Two pieces are deliberately left for you to complete -- everything else here (mo
 - `BillBuddyGateway/src/main/resources/META-INF/spring/pu.xml` -- the sink bean is missing the `requiresBootstrap` property wiring. Search for `TODO` in this file.
 - `AdminBootStrap/src/main/java/com/gigaspaces/wan/training/bootstrap/AdminBootstrapInitiator.java` -- four TODOs: obtaining the `Admin` instance, waiting for the US gateway, waiting for it to connect to EMEA's sink, and starting the bootstrap itself. Search for `TODO` in this file.
 
-Until both are filled in, US's gateway sink never actually blocks on bootstrap (the property never reaches the sink bean) and `AdminBootstrapInitiator` won't compile into something that does anything -- the rest of the lab (build, deploy, feed) works regardless, so you can follow the steps below and watch what's still missing before fixing it.
+Until both are filled in, US's gateway sink never actually blocks on bootstrap (the property never reaches the sink bean) and `AdminBootstrapInitiator` compiles but does nothing useful (run as shipped, it ends with a `NullPointerException` from `admin.close()`, because `admin` is still `null`) -- the rest of the lab (build, deploy, feed) works regardless, so you can follow the steps below and watch what's still missing before fixing it.
 
 ## Lab Description
 
@@ -24,7 +24,7 @@ EMEA is deployed and fed first, entirely on its own. US is deployed afterward wi
 ## Prerequisites
 
 - Docker and Docker Compose v2
-- The `gigaspaces/smart-cache-enterprise:17.3.0` image
+- The `gigaspaces/smart-cache-enterprise:18.0.1` image
 - Maven, to build the reactor's modules
 
 ## Topology
@@ -69,7 +69,8 @@ docker compose logs -f emea-deployer   # wait for "EMEA deployment complete."
 docker compose --profile feeder run --rm emea-feeder
 
 # 4. Bring up US (should be empty at this point once requires-bootstrap is wired up)
-docker compose --profile us up -d
+docker compose --profile us up -d us-deployer   # starts the US manager and GSCs too; naming it keeps
+                                               # compose from rerunning the finished emea-deployer
 docker compose logs -f us-deployer     # wait for "US deployment complete."
 
 # 5. Bootstrap US from EMEA
@@ -81,9 +82,31 @@ docker compose --profile bootstrap run --rm bootstrap-initiator
 Once both TODOs are filled in: before step 5, `wanSpaceUS` should have 0 objects even though the gateway PU is `INTACT` and connected, confirming `requires-bootstrap="true"` genuinely blocks automatic replication rather than being a no-op flag. After step 5, `wanSpaceUS` should have exactly the same record counts as `wanSpaceEMEA`.
 
 ```bash
-docker run --rm --network docker_wan-net --entrypoint /bin/bash \
-  gigaspaces/smart-cache-enterprise:17.3.0 -c \
+docker run --rm --network wan-bootstrap_wan-net --entrypoint /bin/bash \
+  gigaspaces/smart-cache-enterprise:18.0.1 -c \
   "/opt/gigaspaces/bin/gs.sh --server=us-manager space info --type-stats wanSpaceUS"
+```
+
+Before step 5 the output lists no BillBuddy types for `wanSpaceUS`. After step 5 it matches `wanSpaceEMEA`:
+
+```
+TYPES
+ DATA TYPE NAME                                      OBJECTS COUNT    TEMPLATES COUNT
+ com.gigaspaces.training.billbuddy.model.Payment     499              0
+ com.gigaspaces.training.billbuddy.model.User        20               0
+ java.lang.Object                                    0                0
+ com.gigaspaces.training.billbuddy.model.Merchant    16               0
+```
+
+For comparison, the solution's `AdminBootstrapInitiator` prints this in step 5 (it also prints the `BootstrapResult`, which shows only the object's default `toString()`, and a closing line; the exercise's skeleton prints the first four lines):
+
+```
+Creating Admin Factory
+Waiting for US gateway
+Waiting for US to connect to EMEA Sink
+Starting Bootstrap
+org.openspaces.admin.internal.gateway.DefaultGatewaySink$DefaultGatewaySinkSource$1@359df09a
+Bootstrap process finished
 ```
 
 To confirm ongoing replication survives the bootstrap, feed US again and check both sides converge:
@@ -106,19 +129,3 @@ docker compose --profile us --profile feeder --profile bootstrap down -v
 ## Notes
 
 See [docker/build-notes.md](docker/build-notes.md) for the implementation rationale behind this lab's Docker setup: why the gateway sink is a plain Spring bean rather than `<os-gateway:sink>` (relevant to the `requiresBootstrap` TODO above), how `AdminBootStrap` is built and packaged, and why a couple of services skip `depends_on`. This lab also reuses `lab02-active_active`'s grid-level design (flat network, shared modules deployed twice); see [lab02-active_active/docker/build-notes.md](../lab02-active_active/docker/build-notes.md) for that.
-
-## Screenshots from the original run
-
-This lab originally ran bare-metal, monitored through GigaSpaces' GS-WEBUI web console instead of the CLI and REST V3 Swagger UI the Docker version uses today. That console is not part of the current setup, but the screenshots below are kept as a reference: they show the same bootstrap checkpoints, and the exact same data counts this lab still produces once the TODOs are completed.
-
-EMEA fed and holding data, before US is ever started:  
-![GS-WEBUI Data Grids view showing wanSpaceEMEA with 499 Payment, 20 User, and 16 Merchant objects](Pictures/Picture1.png)
-
-US deployed but still empty, despite its gateway being connected to EMEA:  
-![GS-WEBUI Data Grids view showing wanSpaceEMEA populated and wanSpaceUS with 0 entries](Pictures/Picture2.png)
-
-The bootstrap running to completion, from the gateway's own log output:  
-![GS-WEBUI log excerpt showing "bootstrap synchronization done" and "bootstrap completed successfully"](Pictures/Picture3.png)
-
-Both sides converged after the bootstrap, US now matching EMEA's 499/20/16 counts:  
-![GS-WEBUI Data Grids view showing both wanSpaceEMEA and wanSpaceUS with matching entry counts](Pictures/Picture4.png)

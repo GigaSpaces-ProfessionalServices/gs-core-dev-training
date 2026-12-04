@@ -16,7 +16,7 @@
     <dependencies>
         <!-- Overrides the reactor's "provided" scope, same reason as
              BillBuddyAccountFeeder: this jar (and the docker uber-jar below)
-             needs to actually contain XAP client classes to run standalone
+             needs to actually contain GigaSpaces client classes to run standalone
              in a lean container. -->
         <dependency>
             <groupId>org.gigaspaces</groupId>
@@ -44,7 +44,7 @@
                 <artifactId>maven-assembly-plugin</artifactId>
                 <executions>
                     <execution>
-                        <!-- Self-contained jar for the Docker image: bundles XAP
+                        <!-- Self-contained jar for the Docker image: bundles GigaSpaces
                              admin/client classes so the runtime container needs
                              nothing beyond a JRE. -->
                         <id>docker-uber-jar</id>
